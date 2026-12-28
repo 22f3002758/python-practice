@@ -1,0 +1,854 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Week 10 Revision Paper 3</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
+<style>
+:root {
+  --ink: #16181d; --muted: #5c6370; --canvas: #f8f8fc; --alt: #f0f1f7; --paper: #fff;
+  --rule: #e0e2ea; --blue: #1a73e8; --blue-soft: #e8f0fe; --green: #188038; --green-soft: #e6f4ea;
+  --amber: #b06000; --amber-soft: #fef7e0; --red: #c5221f; --red-soft: #fce8e6;
+  --serif: Fraunces, Georgia, "Times New Roman", serif;
+  --sans: "Plus Jakarta Sans", "Segoe UI", system-ui, sans-serif;
+  --mono: "JetBrains Mono", Consolas, "Liberation Mono", monospace;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; overflow-x: hidden; background: var(--canvas); color: var(--ink); font: 16px/1.7 var(--sans); }
+button, input { font: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid rgba(26, 115, 232, .35); outline-offset: 2px; }
+
+.hero { border-bottom: 1px solid var(--rule); padding: 72px 20px 48px; }
+.hero-inner, .layout { max-width: 1000px; margin: 0 auto; }
+.eyebrow { font: 600 12px/1.4 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--blue); }
+.hero h1 { font: 600 clamp(36px, 6vw, 64px)/1.05 var(--serif); letter-spacing: -.02em; margin: 14px 0 16px; text-wrap: balance; }
+.hero p { max-width: 640px; margin: 0; color: var(--muted); font-size: 17px; }
+.paper-meta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 26px; }
+.paper-meta span { border: 1px solid var(--rule); background: var(--paper); padding: 5px 11px; border-radius: 999px; font: 500 12px/1.4 var(--mono); }
+
+.layout { display: grid; grid-template-columns: minmax(0, 740px) minmax(0, 220px); gap: 40px; padding: 48px 20px 40px; }
+.layout > * { min-width: 0; }
+.instructions { background: var(--alt); border-left: 3px solid var(--blue); border-radius: 0 10px 10px 0; padding: 20px 24px; margin-bottom: 32px; }
+.instructions h2, .wrapup h2 { font: 600 26px/1.2 var(--serif); margin: 0 0 8px; }
+.instructions ul { margin: 0; padding-left: 20px; }
+
+.question-card { background: var(--paper); border: 1px solid var(--rule); border-radius: 14px; padding: 26px 28px; margin: 0 0 28px; scroll-margin-top: 16px; }
+.question-head { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; border-bottom: 1px solid var(--rule); padding-bottom: 14px; margin-bottom: 18px; }
+.question-title { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+.question-number { font: 600 20px/1.3 var(--serif); }
+.badge, .result-tag { border-radius: 999px; padding: 3px 9px; font: 600 11px/1.4 var(--mono); letter-spacing: .04em; }
+.badge { background: var(--blue-soft); color: #174ea6; }
+.result-tag.correct { background: var(--green-soft); color: var(--green); }
+.result-tag.incorrect { background: var(--red-soft); color: var(--red); }
+.result-tag.skipped { background: var(--alt); color: var(--muted); }
+.marks { color: var(--muted); font: 500 12px/1.5 var(--mono); text-align: right; white-space: nowrap; }
+.question-content > :first-child { margin-top: 0; }
+.question-content p { margin: 0 0 12px; }
+.type-hint { margin: 18px 0 8px; color: var(--muted); font: 500 12px/1.4 var(--mono); text-transform: uppercase; letter-spacing: .08em; }
+:not(pre) > code { background: var(--alt); border-radius: 5px; padding: .12em .38em; font: 88%/1.5 var(--mono); overflow-wrap: anywhere; }
+
+.code-wrap { background: #f4f5fa; border: 1px solid var(--rule); border-radius: 10px; margin: 16px 0; overflow: hidden; max-width: 100%; }
+.code-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 6px 8px 6px 14px; border-bottom: 1px solid var(--rule); background: #eceef5; }
+.code-label { color: var(--muted); font: 600 11px/1.4 var(--mono); text-transform: uppercase; letter-spacing: .08em; }
+.copy-code { border: 1px solid #c9cdd8; background: var(--paper); color: var(--ink); border-radius: 6px; padding: 3px 10px; font: 600 11px/1.5 var(--mono); }
+.copy-code:hover { border-color: var(--blue); color: var(--blue); }
+.copy-code.copied { border-color: var(--green); color: var(--green); }
+.code-caption { margin: 18px 0 -8px; font-weight: 600; font-size: 14px; }
+.code-wrap pre { margin: 0; padding: 14px 16px; overflow-x: auto; tab-size: 4; }
+.code-wrap code { white-space: pre; font: 13.5px/1.7 var(--mono); color: var(--ink); font-variant-ligatures: none; }
+:not(pre) > code { font-variant-ligatures: none; }
+.code-wrap.numbered code { counter-reset: line; }
+.code-wrap.numbered .line::before { counter-increment: line; content: counter(line); display: inline-block; width: 1.6em; margin-right: 1.2em; text-align: right; color: #9aa0ad; user-select: none; }
+.code-wrap.is-output { background: var(--paper); border-left: 3px solid var(--ink); }
+.code-wrap.is-output .code-bar { background: var(--paper); }
+.tok-keyword { color: #8430ce; font-weight: 600; }
+.tok-string { color: #0b7a3b; }
+.tok-number, .tok-const { color: #b45309; }
+.tok-comment { color: #7a8190; font-style: italic; }
+.tok-builtin, .tok-func { color: #1967d2; }
+
+.options { display: grid; gap: 10px; margin: 0 0 18px; }
+.option { display: flex; gap: 12px; align-items: flex-start; border: 1px solid var(--rule); border-radius: 10px; padding: 12px 14px; background: var(--paper); cursor: pointer; transition: border-color .15s, background .15s; min-width: 0; }
+.option:hover { border-color: #a8c7fa; }
+.option:has(input:checked) { border-color: var(--blue); background: #f5f9ff; box-shadow: 0 0 0 1px var(--blue); }
+.option input { margin: 6px 0 0; width: 16px; height: 16px; flex: 0 0 16px; accent-color: var(--blue); }
+.option-letter { flex: 0 0 auto; margin-top: 3px; color: var(--muted); font: 600 13px/1.7 var(--mono); }
+.option-letter::after { content: "."; }
+.option-body { min-width: 0; flex: 1; }
+.option-text code, .answer-line code { white-space: pre-wrap; }
+.option-body .code-wrap { margin: 0; }
+.option-text + .code-wrap { margin-top: 10px; }
+.option.is-correct { border-color: var(--green); background: var(--green-soft); box-shadow: none; }
+.option.is-wrong { border-color: var(--red); background: var(--red-soft); box-shadow: none; }
+
+.nat-label { display: block; margin: 0 0 18px; font-weight: 600; font-size: 14px; }
+.nat-input { display: block; width: min(280px, 100%); margin-top: 6px; border: 1px solid #c9cdd8; border-radius: 8px; padding: 10px 12px; background: var(--paper); font: 15px/1.4 var(--mono); }
+.nat-input:focus { border-color: var(--blue); }
+.nat-input.is-correct { border-color: var(--green); background: var(--green-soft); }
+.nat-input.is-wrong { border-color: var(--red); background: var(--red-soft); }
+
+.question-actions, .wrapup-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.question-actions button, .btn { border: 1px solid #c9cdd8; background: var(--paper); color: var(--ink); border-radius: 8px; padding: 7px 13px; font-size: 13px; font-weight: 600; }
+.question-actions button:hover, .btn:hover { border-color: var(--blue); color: var(--blue); }
+.review-btn.active { background: var(--amber-soft); color: var(--amber); border-color: #e9c46a; }
+.btn-primary { background: var(--blue); border-color: var(--blue); color: #fff; }
+.btn-primary:hover { background: #1765cc; color: #fff; }
+button:disabled { opacity: .5; cursor: not-allowed; }
+
+.solution { border-top: 1px solid var(--rule); margin-top: 18px; padding-top: 14px; }
+.solution summary { color: var(--blue); font-weight: 600; font-size: 14px; cursor: pointer; }
+.solution-inner { margin-top: 12px; background: var(--canvas); border-radius: 10px; padding: 16px 18px; }
+.solution-inner p { margin: 0 0 10px; }
+.solution-inner > :last-child, .solution-text > :last-child { margin-bottom: 0; }
+.answer-line { color: var(--green); }
+
+.diagram { margin: 16px 0; text-align: center; }
+.diagram img { display: block; max-width: 100%; height: auto; margin: auto; border: 1px solid var(--rule); border-radius: 10px; background: #fff; }
+.table-scroll { overflow-x: auto; }
+.data-table { border-collapse: collapse; width: 100%; margin: 16px 0; font-size: 14px; }
+.data-table th, .data-table td { border: 1px solid var(--rule); padding: 8px 10px; text-align: left; }
+.data-table th { background: var(--alt); }
+
+.sidebar { position: sticky; top: 16px; align-self: start; max-height: calc(100vh - 32px); overflow-y: auto; background: var(--paper); border: 1px solid var(--rule); border-radius: 14px; padding: 18px; }
+.sidebar h2 { font: 600 18px/1.2 var(--serif); margin: 0 0 12px; }
+.palette { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.palette button { position: relative; min-width: 0; aspect-ratio: 1; border: 1px solid #c9cdd8; background: var(--paper); border-radius: 7px; color: var(--muted); font: 600 12px/1 var(--mono); padding: 0; }
+.palette button.visited { border-color: var(--blue); background: var(--blue-soft); color: #174ea6; }
+.palette button.answered { background: var(--green); border-color: var(--green); color: #fff; }
+.palette button.review { background: var(--amber-soft); border-color: #e9a100; color: var(--amber); }
+.palette button.review.answered::after { content: ""; position: absolute; right: 3px; top: 3px; width: 6px; height: 6px; border-radius: 50%; background: var(--green); }
+.palette button.correct { background: var(--green); border-color: var(--green); color: #fff; }
+.palette button.incorrect { background: var(--red); border-color: var(--red); color: #fff; }
+.palette button.skipped { background: var(--alt); border-color: #c9cdd8; color: var(--muted); }
+.legend { display: grid; gap: 5px; margin: 14px 0; font-size: 12px; color: var(--muted); }
+.legend span::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 8px; vertical-align: -1px; background: var(--paper); border: 1px solid #c9cdd8; }
+.legend .l-visited::before { background: var(--blue-soft); border-color: var(--blue); }
+.legend .l-answered::before { background: var(--green); border-color: var(--green); }
+.legend .l-review::before { background: var(--amber-soft); border-color: #e9a100; }
+.mini-summary { border-top: 1px solid var(--rule); padding-top: 12px; display: grid; grid-template-columns: 1fr auto; gap: 3px 12px; font-size: 13px; }
+.mini-summary b { font-family: var(--mono); }
+.sidebar .btn { display: block; width: 100%; margin-top: 14px; text-align: center; text-decoration: none; }
+
+.wrapup { background: var(--alt); border-top: 1px solid var(--rule); padding: 56px 20px 64px; }
+.wrapup-inner { max-width: 1000px; margin: 0 auto; }
+.wrapup-inner > * { max-width: 740px; }
+.wrapup p { margin: 0 0 18px; color: var(--muted); }
+.checklist { list-style: none; margin: 0 0 24px; padding: 0; display: grid; gap: 8px; }
+.checklist button { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; border: 1px solid var(--rule); background: var(--paper); color: var(--ink); border-radius: 10px; padding: 12px 14px; font-size: 14px; }
+.checklist .tick { flex: 0 0 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; border: 1.5px solid #c9cdd8; color: transparent; font: 700 12px/1 var(--mono); }
+.checklist .done .tick { background: var(--green); border-color: var(--green); color: #fff; }
+.checklist .detail { margin-left: auto; color: var(--muted); font: 500 12px/1.4 var(--mono); white-space: nowrap; }
+.summary-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-bottom: 24px; }
+.summary-cards div { background: var(--paper); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 16px; }
+.summary-cards b { display: block; font: 600 30px/1.1 var(--serif); }
+.summary-cards span { color: var(--muted); font: 500 11px/1.4 var(--mono); text-transform: uppercase; letter-spacing: .08em; }
+.score { margin-top: 24px; background: var(--paper); border: 1px solid var(--rule); border-left: 3px solid var(--blue); border-radius: 0 10px 10px 0; padding: 18px 22px; }
+.score strong { display: block; font: 600 30px/1.2 var(--serif); color: var(--ink); }
+.score p { margin: 6px 0 0; }
+.paper-footer { padding: 24px 20px 40px; color: var(--muted); text-align: center; font-size: 12px; background: var(--alt); }
+
+@media (max-width: 900px) {
+  .layout { grid-template-columns: minmax(0, 1fr); gap: 24px; padding-top: 28px; }
+  .sidebar { position: static; grid-row: 1; max-height: none; }
+  .palette { grid-template-columns: repeat(auto-fill, minmax(38px, 1fr)); }
+}
+@media (max-width: 560px) {
+  body { font-size: 15px; }
+  .hero { padding: 44px 16px 32px; }
+  .layout { padding: 20px 12px 32px; }
+  .question-card { padding: 18px 16px; border-radius: 12px; }
+  .question-head { display: block; }
+  .marks { display: block; text-align: left; margin-top: 6px; }
+  .code-wrap pre { padding: 12px; }
+  .code-wrap code { font-size: 12.5px; }
+  .summary-cards b { font-size: 24px; }
+  .summary-cards div { padding: 12px; }
+  .checklist .detail { display: none; }
+  .wrapup { padding: 40px 16px 48px; }
+}
+@media print {
+  body { background: #fff; }
+  .hero { padding: 0 0 16px; }
+  .layout { display: block; max-width: none; padding: 16px 0; }
+  .sidebar, .question-actions, .copy-code, .wrapup, .paper-footer, .solution, .type-hint { display: none; }
+  .question-card { break-inside: avoid; }
+}
+</style>
+</head>
+<body>
+<header class="hero"><div class="hero-inner"><div class="eyebrow">Python · Week 10 · Exception handling, classes and inheritance</div><h1>Week 10 Revision Paper 3</h1><p>Changing a tuple, writing __str__, continue with finally, missing methods, __init__ through super() in multilevel inheritance, KeyError messages, private variables, calling the parent __init__ by name, finally with return, a class variable list shared by objects, collecting results, a loop with break, overriding with super(), a password checker, raising inside __init__ and safe indexing.</p><div class="paper-meta"><span>22 questions</span><span>53 marks</span><span>90 minutes</span><span>12 MCQ · 5 MSQ · 5 NAT</span><span>No negative marking</span></div></div></header>
+<div class="layout">
+<main>
+<section class="instructions"><h2>Instructions</h2><ul><li>MCQ has exactly one correct option; MSQ has one or more correct options.</li><li>Enter only the requested number for NAT questions. Unless stated otherwise, assume standard Python 3 behaviour.</li><li>Solutions are collapsed. Attempt each question before opening its solution, then submit at the end to see your score.</li></ul></section>
+<article class="question-card" id="question-1" data-question="1" data-type="mcq" data-marks="3" data-answer="B">
+    <header class="question-head"><div class="question-title"><span class="question-number">Question 1</span><span class="badge badge-mcq" title="Choose one option">MCQ</span><span class="result-tag" hidden></span></div><span class="marks">3 marks · no negative marks</span></header>
+    <div class="question-content"><p>Given the following code snippet, what will be the output?</p><div class="code-wrap is-python numbered"><div class="code-bar"><span class="code-label">Python</span><button class="copy-code" type="button" aria-label="Copy Python to clipboard">Copy</button></div><pre><code class="language-python"><span class="line">t = (<span class="tok-number">1</span>, <span class="tok-number">2</span>, <span class="tok-number">3</span>)</span>
+<span class="line"><span class="tok-keyword">try</span>:</span>
+<span class="line">    t[<span class="tok-number">0</span>] = <span class="tok-number">10</span></span>
+<span class="line"><span class="tok-keyword">except</span> TypeError:</span>
+<span class="line">    t = t + (<span class="tok-number">10</span>,)</span>
+<span class="line"><span class="tok-builtin">print</span>(t, <span class="tok-builtin">len</span>(t))</span></code></pre></div></div>
+    <p class="type-hint">Choose one option</p>
+    <div class="options" role="radiogroup" aria-label="Options for question 1"><label class="option"><input type="radio" name="q1" value="A"><span class="option-letter">A</span><span class="option-body"><span class="option-text"><code>(10, 2, 3) 3</code></span></span></label><label class="option"><input type="radio" name="q1" value="B"><span class="option-letter">B</span><span class="option-body"><span class="option-text"><code>(1, 2, 3, 10) 4</code></span></span></label><label class="option"><input type="radio" name="q1" value="C"><span class="option-letter">C</span><span class="option-body"><span class="option-text"><code>(1, 2, 3) 3</code></span></span></label><label class="option"><input type="radio" name="q1" value="D"><span class="option-letter">D</span><span class="option-body"><span class="option-text"><code>(10, 1, 2, 3) 4</code></span></span></label></div>
+    <div class="question-actions"><button class="review-btn" type="button" aria-pressed="false">Mark for review</button><button class="clear-btn" type="button">Clear response</button></div>
+    <details class="solution"><summary>View answer and solution</summary><div class="solution-inner"><p class="answer-line"><strong>Correct answer:</strong> B — <code>(1, 2, 3, 10) 4</code></p><div class="solution-text"><p>A tuple cannot be changed, so <code>t[0] = 10</code> raises <code>TypeError</code>. The handler builds a new, longer tuple instead.</p></div><div class="code-wrap is-output"><div class="code-bar"><span class="code-label">Output</span><button class="copy-code" type="button" aria-label="Copy Output to clipboard">Copy</button></div><pre><code><span class="line">(1, 2, 3, 10) 4</span></code></pre></div></div></details>
+  </article>
+<article class="question-card" id="question-2" data-question="2" data-type="mcq" data-marks="3" data-answer="D">
+    <header class="question-head"><div class="question-title"><span class="question-number">Question 2</span><span class="badge badge-mcq" title="Choose one option">MCQ</span><span class="result-tag" hidden></span></div><span class="marks">3 marks · no negative marks</span></header>
+    <div class="question-content"><p>Select the correct implementation of a class <code>Student</code> such that <code>print(Student('Asha', 91))</code> prints <code>Asha: 91</code>.</p></div>
+    <p class="type-hint">Choose one option</p>
+    <div class="options" role="radiogroup" aria-label="Options for question 2"><label class="option"><input type="radio" name="q2" value="A"><span class="option-letter">A</span><span class="option-body"><div class="code-wrap is-python numbered"><div class="code-bar"><span class="code-label">Option A</span><button class="copy-code" type="button" aria-label="Copy Option A to clipboard">Copy</button></div><pre><code class="language-python"><span class="line"><span class="tok-keyword">class</span> Student:</span>
+<span class="line">    <span class="tok-keyword">def</span> <span class="tok-func">__init__</span>(self, name, marks):</span>
+<span class="line">        self.name = name</span>
+<span class="line">        self.marks = marks</span>
+<span class="line"></span>
+<span class="line">    <span class="tok-keyword">def</span> <span class="tok-func">__str__</span>():</span>
+<span class="line">        <span class="tok-keyword">return</span> <span class="tok-string">f&#39;{self.name}: {self.marks}&#39;</span></span></code></pre></div></span></label><label class="option"><input type="radio" name="q2" value="B"><span class="option-letter">B</span><span class="option-body"><div class="code-wrap is-python numbered"><div class="code-bar"><span class="code-label">Option B</span><button class="copy-code" type="button" aria-label="Copy Option B to clipboard">Copy</button></div><pre><code class="language-python"><span class="line"><span class="tok-keyword">class</span> Student:</span>
+<span class="line">    <span class="tok-keyword">def</span> <span class="tok-func">__init__</span>(self, name, marks):</span>
+<span class="line">        self.name = name</span>
+<span class="line">        self.marks = marks</span>
+<span class="line"></span>
+<span class="line">    <span class="tok-keyword">def</span> <span class="tok-func">__str__</span>(self):</span>
+<span class="line">        <span class="tok-builtin">print</span>(<span class="tok-string">f&#39;{self.name}: {self.marks}&#39;</span>)</span></code></pre></div></span></label><label class="option"><input type="radio" name="q2" value="C"><span class="option-letter">C</span><span class="option-body"><div class="code-wrap is-python numbered"><div class="code-bar"><span class="code-label">Option C</span><button class="copy-code" type="button" aria-label="Copy Option C to clipboard">Copy</button></div><pre><code class="language-python"><span class="line"><span class="tok-keyword">class</span> Student:</span>
+<span class="line">    <span class="tok-keyword">def</span> <span class="tok-func">__init__</span>(self, name, marks):</span>
+<span class="line">        self.name = name</span>
+<span class="line">        self.marks = marks</span>
+<span class="line"></span>
+<span class="line">    <span class="tok-keyword">def</span> <span class="tok-builtin">str</span>(self):</span>
+<span class="line">        <span class="tok-keyword">return</span> <span class="tok-string">f&#39;{self.name}: {self.marks}&#39;</span></span></code></pre></div></span></label><label class="option"><input type="radio" name="q2" value="D"><span class="option-letter">D</span><span class="option-body"><div class="code-wrap is-python numbered"><div class="code-bar"><span class="code-label">Option D</span><button class="copy-code" type="button" aria-label="Copy Option D to clipboard">Copy</button></div><pre><code class="language-python"><span class="line"><span class="tok-keyword">class</span> Student:</span>
+<span class="line">    <span class="tok-keyword">def</span> <span class="tok-func">__init__</span>(self, name, marks):</span>
+<span class="line">        self.name = name</span>
+<span class="line">        self.marks = marks</span>
+<span class="line"></span>
+<span class="line">    <span class="tok-keyword">def</span> <span class="tok-func">__str__</span>(self):</span>
+<span class="line">        <span class="tok-keyword">return</span> <span class="tok-string">f&#39;{self.name}: {self.marks}&#39;</span></span></code></pre></div></span></label></div>
+    <div class="question-actions"><button class="review-btn" type="button" aria-pressed="false">Mark for review</button><button class="clear-btn" type="button">Clear response</button></div>
+    <details class="solution"><summary>View answer and solution</summary><div class="solution-inner"><p class="answer-line"><strong>Correct answer:</strong> D</p><div class="solution-text"><p><code>print</code> calls <code>__str__</code>, which must take <code>self</code> and return a string. Printing inside it returns <code>None</code>, which raises <code>TypeError</code>. A method named <code>str</code> is never called by <code>print</code>, so the default text such as <code>&lt;__main__.Student object at ...&gt;</code> appears.</p></div></div></details>
+  </article>
+<article class="question-card" id="question-3" data-question="3" data-type="mcq" data-marks="3" data-answer="C">
+    <header class="question-head"><div class="question-title"><span class="question-number">Question 3</span><span class="badge badge-mcq" title="Choose one option">MCQ</span><span class="result-tag" hidden></span></div><span class="marks">3 marks · no negative marks</span></header>
+    <div class="question-content"><p>Given the following code snippet, what will be the output?</p><div class="code-wrap is-python numbered"><div class="code-bar"><span class="code-label">Python</span><button class="copy-code" type="button" aria-label="Copy Python to clipboard">Copy</button></div><pre><code class="language-python"><span class="line">words = [<span class="tok-string">&#39;12&#39;</span>, <span class="tok-string">&#39;ab&#39;</span>, <span class="tok-string">&#39;7&#39;</span>]</span>
+<span class="line">s = <span class="tok-number">0</span></span>
+<span class="line"><span class="tok-keyword">for</span> w <span class="tok-keyword">in</span> words:</span>
+<span class="line">    <span class="tok-keyword">try</span>:</span>
+<span class="line">        s += <span class="tok-builtin">int</span>(w)</span>
+<span class="line">        <span class="tok-builtin">print</span>(<span class="tok-string">&#39;added&#39;</span>, w)</span>
+<span class="line">    <span class="tok-keyword">except</span> ValueError:</span>
+<span class="line">        <span class="tok-builtin">print</span>(<span class="tok-string">&#39;skipped&#39;</span>, w)</span>
+<span class="line">        <span class="tok-keyword">continue</span></span>
+<span class="line">    <span class="tok-keyword">finally</span>:</span>
+<span class="line">        <span class="tok-builtin">print</span>(<span class="tok-string">&#39;next&#39;</span>)</span>
+<span class="line"><span class="tok-builtin">print</span>(s)</span></code></pre></div></div>
+    <p class="type-hint">Choose one option</p>
+    <div class="options" role="radiogroup" aria-label="Options for question 3"><label class="option"><input type="radio" name="q3" value="A"><span class="option-letter">A</span><span class="option-body"><div class="code-wrap is-python numbered"><div class="code-bar"><span class="code-label">Option A</span><button class="copy-code" type="button" aria-label="Copy Option A to clipboard">Copy</button></div><pre><code class="language-python"><span class="line">added <span class="tok-number">12</span></span>
+<span class="line">next</span>
+<span class="line">skipped ab</span>
+<span class="line">next</span>
+<span class="line">added <span class="tok-number">7</span></span>
+<span class="line">next</span>
+<span class="line"><span class="tok-number">12</span></span></code></pre></div></span></label><label class="option"><input type="radio" name="q3" value="B"><span class="option-letter">B</span><span class="option-body"><div class="code-wrap is-python numbered"><div class="code-bar"><span class="code-label">Option B</span><button class="copy-code" type="button" aria-label="Copy Option B to clipboard">Copy</button></div><pre><code class="language-python"><span class="line">added <span class="tok-number">12</span></span>
+<span class="line">next</span>
+<span class="line">skipped ab</span>
+<span class="line">added <span class="tok-number">7</span></span>
+<span class="line">next</span>
+<span class="line"><span class="tok-number">19</span></span></code></pre></div></span></label><label class="option"><input type="radio" name="q3" value="C"><span class="option-letter">C</span><span class="option-body"><div class="code-wrap is-python numbered"><div class="code-bar"><span class="code-label">Option C</span><button class="copy-code" type="button" aria-label="Copy Option C to clipboard">Copy</button></div><pre><code class="language-python"><span class="line">added <span class="tok-number">12</span></span>
+<span class="line">next</span>
+<span class="line">skipped ab</span>
+<span class="line">next</span>
+<span class="line">added <span class="tok-number">7</span></span>
+<span class="line">next</span>
+<span class="line"><span class="tok-number">19</span></span></code></pre></div></span></label><label class="option"><input type="radio" name="q3" value="D"><span class="option-letter">D</span><span class="option-body"><div class="code-wrap is-python"><div class="code-bar"><span class="code-label">Option D</span><button class="copy-code" type="button" aria-label="Copy Option D to clipboard">Copy</button></div><pre><code class="language-python"><span class="line">added <span class="tok-number">12</span></span>
+<span class="line">skipped ab</span>
+<span class="line">added <span class="tok-number">7</span></span>
+<span class="line"><span class="tok-number">19</span></span></code></pre></div></span></label></div>
+    <div class="question-actions"><button class="review-btn" type="button" aria-pressed="false">Mark for review</button><button class="clear-btn" type="button">Clear response</button></div>
+    <details class="solution"><summary>View answer and solution</summary><div class="solution-inner"><p class="answer-line"><strong>Correct answer:</strong> C</p><div class="solution-text"><p><code>continue</code> jumps to the next string, but <code>finally</code> still runs first, so <code>next</code> is printed three times.</p></div><div class="code-wrap is-output"><div class="code-bar"><span class="code-label">Output</span><button class="copy-code" type="button" aria-label="Copy Output to clipboard">Copy</button></div><pre><code><span class="line">added 12</span>
+<span class="line">next</span>
+<span class="line">skipped ab</span>
+<span class="line">next</span>
+<span class="line">added 7</span>
+<span class="line">next</span>
+<span class="line">19</span></code></pre></div></div></details>
+  </article>
+<article class="question-card" id="question-4" data-question="4" data-type="mcq" data-marks="3" data-answer="B">
+    <header class="question-head"><div class="question-title"><span class="question-number">Question 4</span><span class="badge badge-mcq" title="Choose one option">MCQ</span><span class="result-tag" hidden></span></div><span class="marks">3 marks · no negative marks</span></header>
+    <div class="question-content"><p>Given the following code snippet, what will be the output?</p><div class="code-wrap is-python numbered"><div class="code-bar"><span class="code-label">Python</span><button class="copy-code" type="button" aria-label="Copy Python to clipboard">Copy</button></div><pre><code class="language-python"><span class="line">items = [<span class="tok-number">5</span>, <span class="tok-string">&#39;b&#39;</span>, [<span class="tok-number">1</span>], {<span class="tok-string">&#39;k&#39;</span>: <span class="tok-number">2</span>}]</span>
+<span class="line"><span class="tok-keyword">for</span> x <span class="tok-keyword">in</span> items:</span>
+<span class="line">    <span class="tok-keyword">try</span>:</span>
+<span class="line">        x.<span class="tok-func">append</span>(<span class="tok-number">0</span>)</span>
+<span class="line">        <span class="tok-builtin">print</span>(<span class="tok-string">&#39;list&#39;</span>)</span>
+<span class="line">    <span class="tok-keyword">except</span> AttributeError:</span>
+<span class="line">        <span class="tok-builtin">print</span>(<span class="tok-string">&#39;no append&#39;</span>)</span></code></pre></div></div>
+    <p class="type-hint">Choose one option</p>
+    <div class="options" role="radiogroup" aria-label="Options for question 4"><label class="option"><input type="radio" name="q4" value="A"><span class="option-letter">A</span><span class="option-body"><div class="code-wrap is-python"><div class="code-bar"><span class="code-label">Option A</span><button class="copy-code" type="button" aria-label="Copy Option A to clipboard">Copy</button></div><pre><code class="language-python"><span class="line">no append</span>
+<span class="line">no append</span>
+<span class="line">list</span>
+<span class="line">list</span></code></pre></div></span></label><label class="option"><input type="radio" name="q4" value="B"><span class="option-letter">B</span><span class="option-body"><div class="code-wrap is-python"><div class="code-bar"><span class="code-label">Option B</span><button class="copy-code" type="button" aria-label="Copy Option B to clipboard">Copy</button></div><pre><code class="language-python"><span class="line">no append</span>
+<span class="line">no append</span>
+<span class="line">list</span>
+<span class="line">no append</span></code></pre></div></span></label><label class="option"><input type="radio" name="q4" value="C"><span class="option-letter">C</span><span class="option-body"><div class="code-wrap is-python"><div class="code-bar"><span class="code-label">Option C</span><button class="copy-code" type="button" aria-label="Copy Option C to clipboard">Copy</button></div><pre><code class="language-python"><span class="line">list</span>
+<span class="line">list</span>
+<span class="line">list</span>
+<span class="line">list</span></code></pre></div></span></label><label class="option"><input type="radio" name="q4" value="D"><span class="option-letter">D</span><span class="option-body"><div class="code-wrap is-python"><div class="code-bar"><span class="code-label">Option D</span><button class="copy-code" type="button" aria-label="Copy Option D to clipboard">Copy</button></div><pre><code class="language-python"><span class="line">no append</span>
+<span class="line">list</span>
+<span class="line">list</span>
+<span class="line">no append</span></code></pre></div></span></label></div>
+    <div class="question-actions"><button class="review-btn" type="button" aria-pressed="false">Mark for review</button><button class="clear-btn" type="button">Clear response</button></div>
+    <details class="solution"><summary>View answer and solution</summary><div class="solution-inner"><p class="answer-line"><strong>Correct answer:</strong> B</p><div class="solution-text"><p>Only lists have <code>append</code>. An integer, a string and a dictionary raise <code>AttributeError</code>.</p></div><div class="code-wrap is-output"><div class="code-bar"><span class="code-label">Output</span><button class="copy-code" type="button" aria-label="Copy Output to clipboard">Copy</button></div><pre><code><span class="line">no append</span>
+<span class="line">no append</span>
+<span class="line">list</span>
+<span class="line">no append</span></code></pre></div></div></details>
+  </article>
+<article class="question-card" id="question-5" data-question="5" data-type="mcq" data-marks="3" data-answer="B">
+    <header class="question-head"><div class="question-title"><span class="question-number">Question 5</span><span class="badge badge-mcq" title="Choose one option">MCQ</span><span class="result-tag" hidden></span></div><span class="marks">3 marks · no negative marks</span></header>
+    <div class="question-content"><p>Given the following code snippet, what will be the output?</p><div class="code-wrap is-python numbered"><div class="code-bar"><span class="code-label">Python</span><button class="copy-code" type="button" aria-label="Copy Python to clipboard">Copy</button></div><pre><code class="language-python"><span class="line"><span class="tok-keyword">class</span> A:</span>
+<span class="line">    <span class="tok-keyword">def</span> <span class="tok-func">__init__</span>(self):</span>
+<span class="line">        <span class="tok-builtin">print</span>(<span class="tok-string">&#39;A&#39;</span>, end=<span class="tok-string">&#39;&#39;</span>)</span>
+<span class="line"></span>
+<span class="line"><span class="tok-keyword">class</span> <span class="tok-func">B</span>(A):</span>
+<span class="line">    <span class="tok-keyword">def</span> <span class="tok-func">__init__</span>(self):</span>
+<span class="line">        <span class="tok-func">super</span>().<span class="tok-func">__init__</span>()</span>
+<span class="line">        <span class="tok-builtin">print</span>(<span class="tok-string">&#39;B&#39;</span>, end=<span class="tok-string">&#39;&#39;</span>)</span>
+<span class="line"></span>
+<span class="line"><span class="tok-keyword">class</span> <span class="tok-func">C</span>(B):</span>
+<span class="line">    <span class="tok-keyword">pass</span></span>
+<span class="line"></span>
+<span class="line"><span class="tok-keyword">class</span> <span class="tok-func">D</span>(B):</span>
+<span class="line">    <span class="tok-keyword">def</span> <span class="tok-func">__init__</span>(self):</span>
+<span class="line">        <span class="tok-builtin">print</span>(<span class="tok-string">&#39;D&#39;</span>, end=<span class="tok-string">&#39;&#39;</span>)</span>
+<span class="line"></span>
+<span class="line"><span class="tok-func">C</span>()</span>
+<span class="line"><span class="tok-builtin">print</span>()</span>
+<span class="line"><span class="tok-func">D</span>()</span></code></pre></div></div>
+    <p class="type-hint">Choose one option</p>
+    <div class="options" role="radiogroup" aria-label="Options for question 5"><label class="option"><input type="radio" name="q5" value="A"><span class="option-letter">A</span><span class="option-body"><div class="code-wrap is-python"><div class="code-bar"><span class="code-label">Option A</span><button class="copy-code" type="button" aria-label="Copy Option A to clipboard">Copy</button></div><pre><code class="language-python"><span class="line">AB</span>
+<span class="line">ABD</span></code></pre></div></span></label><label class="option"><input type="radio" name="q5" value="B"><span class="option-letter">B</span><span class="option-body"><div class="code-wrap is-python"><div class="code-bar"><span class="code-label">Option B</span><button class="copy-code" type="button" aria-label="Copy Option B to clipboard">Copy</button></div><pre><code class="language-python"><span class="line">AB</span>
+<span class="line">D</span></code></pre></div></span></label><label class="option"><input type="radio" name="q5" value="C"><span class="option-letter">C</span><span class="option-body"><div class="code-wrap is-python"><div class="code-bar"><span class="code-label">Option C</span><button class="copy-code" type="button" aria-label="Copy Option C to clipboard">Copy</button></div><pre><code class="language-python"><span class="line">ABC</span>
+<span class="line">D</span></code></pre></div></span></label><label class="option"><input type="radio" name="q5" value="D"><span class="option-letter">D</span><span class="option-body"><div class="code-wrap is-python"><div class="code-bar"><span class="code-label">Option D</span><button class="copy-code" type="button" aria-label="Copy Option D to clipboard">Copy</button></div><pre><code class="language-python"><span class="line">A</span>
+<span class="line">D</span></code></pre></div></span></label></div>
+    <div class="question-actions"><button class="review-btn" type="button" aria-pressed="false">Mark for review</button><button class="clear-btn" type="button">Clear response</button></div>
+    <details class="solution"><summary>View answer and solution</summary><div class="solution-inner"><p class="answer-line"><strong>Correct answer:</strong> B</p><div class="solution-text"><p><code>C</code> has no <code>__init__</code>, so it uses <code>B</code>'s, which first calls <code>A</code>'s through <code>super()</code>. <code>D</code> defines its own <code>__init__</code> without calling <code>super().__init__()</code>, so neither parent's <code>__init__</code> runs.</p></div><div class="code-wrap is-output"><div class="code-bar"><span class="code-label">Output</span><button class="copy-code" type="button" aria-label="Copy Output to clipboard">Copy</button></div><pre><code><span class="line">AB</span>
+<span class="line">D</span></code></pre></div></div></details>
+  </article>
+<article class="question-card" id="question-6" data-question="6" data-type="mcq" data-marks="3" data-answer="B">
+    <header class="question-head"><div class="question-title"><span class="question-number">Question 6</span><span class="badge badge-mcq" title="Choose one option">MCQ</span><span class="result-tag" hidden></span></div><span class="marks">3 marks · no negative marks</span></header>
+    <div class="question-content"><p>Given the following code snippet, what will be the output?</p><div class="code-wrap is-python numbered"><div class="code-bar"><span class="code-label">Python</span><button class="copy-code" type="button" aria-label="Copy Python to clipboard">Copy</button></div><pre><code class="language-python"><span class="line">d = {<span class="tok-number">1</span>: <span class="tok-string">&#39;a&#39;</span>, <span class="tok-number">2</span>: <span class="tok-string">&#39;b&#39;</span>}</span>
+<span class="line"><span class="tok-keyword">for</span> k <span class="tok-keyword">in</span> [<span class="tok-number">1</span>, <span class="tok-number">3</span>]:</span>
+<span class="line">    <span class="tok-keyword">try</span>:</span>
+<span class="line">        <span class="tok-builtin">print</span>(d[k])</span>
+<span class="line">    <span class="tok-keyword">except</span> KeyError <span class="tok-keyword">as</span> e:</span>
+<span class="line">        <span class="tok-builtin">print</span>(<span class="tok-string">&#39;missing&#39;</span>, e)</span></code></pre></div></div>
+    <p class="type-hint">Choose one option</p>
+    <div class="options" role="radiogroup" aria-label="Options for question 6"><label class="option"><input type="radio" name="q6" value="A"><span class="option-letter">A</span><span class="option-body"><div class="code-wrap is-python"><div class="code-bar"><span class="code-label">Option A</span><button class="copy-code" type="button" aria-label="Copy Option A to clipboard">Copy</button></div><pre><code class="language-python"><span class="line">a</span>
+<span class="line">missing <span class="tok-string">&#39;3&#39;</span></span></code></pre></div></span></label><label class="option"><input type="radio" name="q6" value="B"><span class="option-letter">B</span><span class="option-body"><div class="code-wrap is-python"><div class="code-bar"><span class="code-label">Option B</span><button class="copy-code" type="button" aria-label="Copy Option B to clipboard">Copy</button></div><pre><code class="language-python"><span class="line">a</span>
+<span class="line">missing <span class="tok-number">3</span></span></code></pre></div></span></label><label class="option"><input type="radio" name="q6" value="C"><span class="option-letter">C</span><span class="option-body"><div class="code-wrap is-python"><div class="code-bar"><span class="code-label">Option C</span><button class="copy-code" type="button" aria-label="Copy Option C to clipboard">Copy</button></div><pre><code class="language-python"><span class="line">a</span>
+<span class="line">missing KeyError</span></code></pre></div></span></label><label class="option"><input type="radio" name="q6" value="D"><span class="option-letter">D</span><span class="option-body"><div class="code-wrap is-python"><div class="code-bar"><span class="code-label">Option D</span><button class="copy-code" type="button" aria-label="Copy Option D to clipboard">Copy</button></div><pre><code class="language-python"><span class="line">a</span>
+<span class="line">missing d[<span class="tok-number">3</span>]</span></code></pre></div></span></label></div>
+    <div class="question-actions"><button class="review-btn" type="button" aria-pressed="false">Mark for review</button><button class="clear-btn" type="button">Clear response</button></div>
+    <details class="solution"><summary>View answer and solution</summary><div class="solution-inner"><p class="answer-line"><strong>Correct answer:</strong> B</p><div class="solution-text"><p>The message of a <code>KeyError</code> is the missing key as Python shows it: the integer 3 without quotes.</p></div><div class="code-wrap is-output"><div class="code-bar"><span class="code-label">Output</span><button class="copy-code" type="button" aria-label="Copy Output to clipboard">Copy</button></div><pre><code><span class="line">a</span>
+<span class="line">missing 3</span></code></pre></div></div></details>
+  </article>
+<article class="question-card" id="question-7" data-question="7" data-type="mcq" data-marks="3" data-answer="C">
+    <header class="question-head"><div class="question-title"><span class="question-number">Question 7</span><span class="badge badge-mcq" title="Choose one option">MCQ</span><span class="result-tag" hidden></span></div><span class="marks">3 marks · no negative marks</span></header>
+    <div class="question-content"><p>Given the following code snippet, what will be the output?</p><div class="code-wrap is-python numbered"><div class="code-bar"><span class="code-label">Python</span><button class="copy-code" type="button" aria-label="Copy Python to clipboard">Copy</button></div><pre><code class="language-python"><span class="line"><span class="tok-keyword">class</span> Account:</span>
+<span class="line">    <span class="tok-keyword">def</span> <span class="tok-func">__init__</span>(self, pin):</span>
+<span class="line">        self.__pin = pin</span>
+<span class="line"></span>
+<span class="line">    <span class="tok-keyword">def</span> <span class="tok-func">check</span>(self, p):</span>
+<span class="line">        <span class="tok-keyword">return</span> p == self.__pin</span>
+<span class="line"></span>
+<span class="line">a = <span class="tok-func">Account</span>(<span class="tok-number">1234</span>)</span>
+<span class="line">a.__pin = <span class="tok-number">1111</span></span>
+<span class="line"><span class="tok-builtin">print</span>(a.<span class="tok-func">check</span>(<span class="tok-number">1111</span>), a.<span class="tok-func">check</span>(<span class="tok-number">1234</span>))</span></code></pre></div></div>
+    <p class="type-hint">Choose one option</p>
+    <div class="options" role="radiogroup" aria-label="Options for question 7"><label class="option"><input type="radio" name="q7" value="A"><span class="option-letter">A</span><span class="option-body"><span class="option-text"><code>False False</code></span></span></label><label class="option"><input type="radio" name="q7" value="B"><span class="option-letter">B</span><span class="option-body"><span class="option-text"><code>True True</code></span></span></label><label class="option"><input type="radio" name="q7" value="C"><span class="option-letter">C</span><span class="option-body"><span class="option-text"><code>False True</code></span></span></label><label class="option"><input type="radio" name="q7" value="D"><span class="option-letter">D</span><span class="option-body"><span class="option-text"><code>True False</code></span></span></label></div>
+    <div class="question-actions"><button class="review-btn" type="button" aria-pressed="false">Mark for review</button><button class="clear-btn" type="button">Clear response</button></div>
+    <details class="solution"><summary>View answer and solution</summary><div class="solution-inner"><p class="answer-line"><strong>Correct answer:</strong> C — <code>False True</code></p><div class="solution-text"><p><code>__pin</code> is private. <code>a.__pin = 1111</code> outside the class creates a separate attribute and leaves the real one unchanged, so <code>check</code> still compares with 1234.</p></div><div class="code-wrap is-output"><div class="code-bar"><span class="code-label">Output</span><button class="copy-code" type="button" aria-label="Copy Output to clipboard">Copy</button></div><pre><code><span class="line">False True</span></code></pre></div></div></details>
+  </article>
+<article class="question-card" id="question-8" data-question="8" data-type="mcq" data-marks="3" data-answer="D">
+    <header class="question-head"><div class="question-title"><span class="question-number">Question 8</span><span class="badge badge-mcq" title="Choose one option">MCQ</span><span class="result-tag" hidden></span></div><span class="marks">3 marks · no negative marks</span></header>
+    <div class="question-content"><p>Both snippets define a class <code>Square</code> that inherits from <code>Rectangle</code>. <code>Square(4).area()</code> should return <code>16</code>. Choose the correct option.</p><p class="code-caption">Snippet-1</p><div class="code-wrap is-python numbered"><div class="code-bar"><span class="code-label">Snippet-1</span><button class="copy-code" type="button" aria-label="Copy Snippet-1 to clipboard">Copy</button></div><pre><code class="language-python"><span class="line"><span class="tok-keyword">class</span> Rectangle:</span>
+<span class="line">    <span class="tok-keyword">def</span> <span class="tok-func">__init__</span>(self, w, h):</span>
+<span class="line">        self.w = w</span>
+<span class="line">        self.h = h</span>
+<span class="line"></span>
+<span class="line">    <span class="tok-keyword">def</span> <span class="tok-func">area</span>(self):</span>
+<span class="line">        <span class="tok-keyword">return</span> self.w * self.h</span>
+<span class="line"></span>
+<span class="line"><span class="tok-keyword">class</span> <span class="tok-func">Square</span>(Rectangle):</span>
+<span class="line">    <span class="tok-keyword">def</span> <span class="tok-func">__init__</span>(self, side):</span>
+<span class="line">        Rectangle.<span class="tok-func">__init__</span>(self, side, side)</span></code></pre></div><p class="code-caption">Snippet-2</p><div class="code-wrap is-python numbered"><div class="code-bar"><span class="code-label">Snippet-2</span><button class="copy-code" type="button" aria-label="Copy Snippet-2 to clipboard">Copy</button></div><pre><code class="language-python"><span class="line"><span class="tok-keyword">class</span> Rectangle:</span>
+<span class="line">    <span class="tok-keyword">def</span> <span class="tok-func">__init__</span>(self, w, h):</span>
+<span class="line">        self.w = w</span>
+<span class="line">        self.h = h</span>
+<span class="line"></span>
+<span class="line">    <span class="tok-keyword">def</span> <span class="tok-func">area</span>(self):</span>
+<span class="line">        <span class="tok-keyword">return</span> self.w * self.h</span>
+<span class="line"></span>
+<span class="line"><span class="tok-keyword">class</span> <span class="tok-func">Square</span>(Rectangle):</span>
+<span class="line">    <span class="tok-keyword">def</span> <span class="tok-func">__init__</span>(self, side):</span>
+<span class="line">        <span class="tok-func">super</span>().<span class="tok-func">__init__</span>(self, side, side)</span></code></pre></div></div>
+    <p class="type-hint">Choose one option</p>
+    <div class="options" role="radiogroup" aria-label="Options for question 8"><label class="option"><input type="radio" name="q8" value="A"><span class="option-letter">A</span><span class="option-body"><span class="option-text">Both snippets are incorrect</span></span></label><label class="option"><input type="radio" name="q8" value="B"><span class="option-letter">B</span><span class="option-body"><span class="option-text">Both snippets are correct</span></span></label><label class="option"><input type="radio" name="q8" value="C"><span class="option-letter">C</span><span class="option-body"><span class="option-text">Only Snippet-2 is correct</span></span></label><label class="option"><input type="radio" name="q8" value="D"><span class="option-letter">D</span><span class="option-body"><span class="option-text">Only Snippet-1 is correct</span></span></label></div>
+    <div class="question-actions"><button class="review-btn" type="button" aria-pressed="false">Mark for review</button><button class="clear-btn" type="button">Clear response</button></div>
+    <details class="solution"><summary>View answer and solution</summary><div class="solution-inner"><p class="answer-line"><strong>Correct answer:</strong> D — Only Snippet-1 is correct</p><div class="solution-text"><p>Calling the parent by name needs <code>self</code> passed explicitly: <code>Rectangle.__init__(self, side, side)</code>. <code>super()</code> already passes <code>self</code>, so <code>super().__init__(self, side, side)</code> sends four arguments and raises <code>TypeError</code>.</p></div></div></details>
+  </article>
+<article class="question-card" id="question-9" data-question="9" data-type="msq" data-marks="3" data-answer="ABC">
+    <header class="question-head"><div class="question-title"><span class="question-number">Question 9</span><span class="badge badge-msq" title="Choose one or more options">MSQ</span><span class="result-tag" hidden></span></div><span class="marks">3 marks · no negative marks</span></header>
+    <div class="question-content"><p>Consider the function below. Select all statements that are true.</p><div class="code-wrap is-python numbered"><div class="code-bar"><span class="code-label">Python</span><button class="copy-code" type="button" aria-label="Copy Python to clipboard">Copy</button></div><pre><code class="language-python"><span class="line"><span class="tok-keyword">def</span> <span class="tok-func">g</span>(d, k):</span>
+<span class="line">    <span class="tok-keyword">try</span>:</span>
+<span class="line">        v = d[k]</span>
+<span class="line">        <span class="tok-builtin">print</span>(<span class="tok-string">&#39;found&#39;</span>, end=<span class="tok-string">&#39; &#39;</span>)</span>
+<span class="line">        <span class="tok-keyword">return</span> <span class="tok-number">100</span> // v</span>
+<span class="line">    <span class="tok-keyword">except</span> KeyError:</span>
+<span class="line">        <span class="tok-builtin">print</span>(<span class="tok-string">&#39;missing&#39;</span>, end=<span class="tok-string">&#39; &#39;</span>)</span>
+<span class="line">        <span class="tok-keyword">return</span> <span class="tok-number">0</span></span>
+<span class="line">    <span class="tok-keyword">finally</span>:</span>
+<span class="line">        <span class="tok-builtin">print</span>(<span class="tok-string">&#39;done&#39;</span>, end=<span class="tok-string">&#39; &#39;</span>)</span></code></pre></div></div>
+    <p class="type-hint">Choose one or more options</p>
+    <div class="options" role="group" aria-label="Options for question 9"><label class="option"><input type="checkbox" name="q9" value="A"><span class="option-letter">A</span><span class="option-body"><span class="option-text"><code>print(g({'a': 5}, 'a'))</code> prints <code>found done 20</code></span></span></label><label class="option"><input type="checkbox" name="q9" value="B"><span class="option-letter">B</span><span class="option-body"><span class="option-text"><code>print(g({'a': 5}, 'b'))</code> prints <code>missing done 0</code></span></span></label><label class="option"><input type="checkbox" name="q9" value="C"><span class="option-letter">C</span><span class="option-body"><span class="option-text"><code>print(g({'a': 0}, 'a'))</code> prints <code>found done</code> and then raises a <code>ZeroDivisionError</code></span></span></label><label class="option"><input type="checkbox" name="q9" value="D"><span class="option-letter">D</span><span class="option-body"><span class="option-text"><code>print(g({}, 'a'))</code> prints <code>missing 0</code></span></span></label></div>
+    <div class="question-actions"><button class="review-btn" type="button" aria-pressed="false">Mark for review</button><button class="clear-btn" type="button">Clear response</button></div>
+    <details class="solution"><summary>View answer and solution</summary><div class="solution-inner"><p class="answer-line"><strong>Correct answer:</strong> A, B and C</p><div class="solution-text"><p><code>finally</code> runs on every return and also when the <code>ZeroDivisionError</code> leaves the function, so <code>done</code> is always printed, before the returned value.</p></div></div></details>
+  </article>
+<article class="question-card" id="question-10" data-question="10" data-type="msq" data-marks="3" data-answer="ABC">
+    <header class="question-head"><div class="question-title"><span class="question-number">Question 10</span><span class="badge badge-msq" title="Choose one or more options">MSQ</span><span class="result-tag" hidden></span></div><span class="marks">3 marks · no negative marks</span></header>
+    <div class="question-content"><p>Consider the code below. Select all expressions that evaluate to True after it runs.</p><div class="code-wrap is-python numbered"><div class="code-bar"><span class="code-label">Python</span><button class="copy-code" type="button" aria-label="Copy Python to clipboard">Copy</button></div><pre><code class="language-python"><span class="line"><span class="tok-keyword">class</span> Team:</span>
+<span class="line">    members = []</span>
+<span class="line"></span>
+<span class="line">    <span class="tok-keyword">def</span> <span class="tok-func">__init__</span>(self, name):</span>
+<span class="line">        self.name = name</span>
+<span class="line">        self.scores = []</span>
+<span class="line"></span>
+<span class="line">    <span class="tok-keyword">def</span> <span class="tok-func">join</span>(self, person):</span>
+<span class="line">        self.members.<span class="tok-func">append</span>(person)</span>
+<span class="line"></span>
+<span class="line">    <span class="tok-keyword">def</span> <span class="tok-func">score</span>(self, n):</span>
+<span class="line">        self.scores.<span class="tok-func">append</span>(n)</span>
+<span class="line"></span>
+<span class="line">a = <span class="tok-func">Team</span>(<span class="tok-string">&#39;Red&#39;</span>)</span>
+<span class="line">b = <span class="tok-func">Team</span>(<span class="tok-string">&#39;Blue&#39;</span>)</span>
+<span class="line">a.<span class="tok-func">join</span>(<span class="tok-string">&#39;Asha&#39;</span>)</span>
+<span class="line">b.<span class="tok-func">join</span>(<span class="tok-string">&#39;Ravi&#39;</span>)</span>
+<span class="line">a.<span class="tok-func">score</span>(<span class="tok-number">5</span>)</span></code></pre></div></div>
+    <p class="type-hint">Choose one or more options</p>
+    <div class="options" role="group" aria-label="Options for question 10"><label class="option"><input type="checkbox" name="q10" value="A"><span class="option-letter">A</span><span class="option-body"><span class="option-text"><code>len(a.members) == 2</code></span></span></label><label class="option"><input type="checkbox" name="q10" value="B"><span class="option-letter">B</span><span class="option-body"><span class="option-text"><code>len(b.scores) == 0</code></span></span></label><label class="option"><input type="checkbox" name="q10" value="C"><span class="option-letter">C</span><span class="option-body"><span class="option-text"><code>a.members is b.members</code></span></span></label><label class="option"><input type="checkbox" name="q10" value="D"><span class="option-letter">D</span><span class="option-body"><span class="option-text"><code>Team.members == ['Asha']</code></span></span></label></div>
+    <div class="question-actions"><button class="review-btn" type="button" aria-pressed="false">Mark for review</button><button class="clear-btn" type="button">Clear response</button></div>
+    <details class="solution"><summary>View answer and solution</summary><div class="solution-inner"><p class="answer-line"><strong>Correct answer:</strong> A, B and C</p><div class="solution-text"><p><code>members</code> is a class variable, a single list shared by every team, so both names end up in it. <code>scores</code> is created in <code>__init__</code>, so each team has its own list.</p></div></div></details>
+  </article>
+<article class="question-card" id="question-11" data-question="11" data-type="msq" data-marks="3" data-answer="ABC">
+    <header class="question-head"><div class="question-title"><span class="question-number">Question 11</span><span class="badge badge-msq" title="Choose one or more options">MSQ</span><span class="result-tag" hidden></span></div><span class="marks">3 marks · no negative marks</span></header>
+    <div class="question-content"><p>Consider the code below. Select all expressions that evaluate to <code>True</code> after it runs.</p><div class="code-wrap is-python numbered"><div class="code-bar"><span class="code-label">Python</span><button class="copy-code" type="button" aria-label="Copy Python to clipboard">Copy</button></div><pre><code class="language-python"><span class="line">results = []</span>
+<span class="line"><span class="tok-keyword">for</span> a, b <span class="tok-keyword">in</span> [(<span class="tok-number">6</span>, <span class="tok-number">3</span>), (<span class="tok-number">5</span>, <span class="tok-number">0</span>), (<span class="tok-number">8</span>, <span class="tok-string">&#39;2&#39;</span>), (<span class="tok-number">9</span>, <span class="tok-number">4</span>)]:</span>
+<span class="line">    <span class="tok-keyword">try</span>:</span>
+<span class="line">        results.<span class="tok-func">append</span>(a // b)</span>
+<span class="line">    <span class="tok-keyword">except</span> ZeroDivisionError:</span>
+<span class="line">        results.<span class="tok-func">append</span>(<span class="tok-const">None</span>)</span>
+<span class="line">    <span class="tok-keyword">except</span> TypeError:</span>
+<span class="line">        results.<span class="tok-func">append</span>(<span class="tok-string">&#39;T&#39;</span>)</span></code></pre></div></div>
+    <p class="type-hint">Choose one or more options</p>
+    <div class="options" role="group" aria-label="Options for question 11"><label class="option"><input type="checkbox" name="q11" value="A"><span class="option-letter">A</span><span class="option-body"><span class="option-text"><code>results == [2, None, 'T', 2]</code></span></span></label><label class="option"><input type="checkbox" name="q11" value="B"><span class="option-letter">B</span><span class="option-body"><span class="option-text"><code>len(results) == 4</code></span></span></label><label class="option"><input type="checkbox" name="q11" value="C"><span class="option-letter">C</span><span class="option-body"><span class="option-text"><code>results.count(2) == 2</code></span></span></label><label class="option"><input type="checkbox" name="q11" value="D"><span class="option-letter">D</span><span class="option-body"><span class="option-text"><code>None in results and 'T' not in results</code></span></span></label></div>
+    <div class="question-actions"><button class="review-btn" type="button" aria-pressed="false">Mark for review</button><button class="clear-btn" type="button">Clear response</button></div>
+    <details class="solution"><summary>View answer and solution</summary><div class="solution-inner"><p class="answer-line"><strong>Correct answer:</strong> A, B and C</p><div class="solution-text"><p>6 // 3 and 9 // 4 are both 2, dividing by 0 adds <code>None</code>, and <code>8 // '2'</code> raises <code>TypeError</code>, adding <code>'T'</code>.</p></div></div></details>
+  </article>
+<article class="question-card" id="question-12" data-question="12" data-type="nat" data-marks="3" data-answer="20">
+    <header class="question-head"><div class="question-title"><span class="question-number">Question 12</span><span class="badge badge-nat" title="Enter a number">NAT</span><span class="result-tag" hidden></span></div><span class="marks">3 marks · no negative marks</span></header>
+    <div class="question-content"><p>What number is printed by the following code?</p><div class="code-wrap is-python numbered"><div class="code-bar"><span class="code-label">Python</span><button class="copy-code" type="button" aria-label="Copy Python to clipboard">Copy</button></div><pre><code class="language-python"><span class="line">L = [<span class="tok-number">10</span>, <span class="tok-number">5</span>, <span class="tok-number">0</span>, <span class="tok-string">&#39;x&#39;</span>, <span class="tok-number">2</span>]</span>
+<span class="line">total = <span class="tok-number">0</span></span>
+<span class="line">i = <span class="tok-number">0</span></span>
+<span class="line"><span class="tok-keyword">while</span> i &lt; <span class="tok-number">7</span>:</span>
+<span class="line">    <span class="tok-keyword">try</span>:</span>
+<span class="line">        total += <span class="tok-number">20</span> // L[i]</span>
+<span class="line">    <span class="tok-keyword">except</span> ZeroDivisionError:</span>
+<span class="line">        total -= <span class="tok-number">1</span></span>
+<span class="line">    <span class="tok-keyword">except</span> IndexError:</span>
+<span class="line">        <span class="tok-keyword">break</span></span>
+<span class="line">    <span class="tok-keyword">except</span> TypeError:</span>
+<span class="line">        <span class="tok-keyword">pass</span></span>
+<span class="line">    i += <span class="tok-number">1</span></span>
+<span class="line"><span class="tok-builtin">print</span>(total + i)</span></code></pre></div></div>
+    <p class="type-hint">Enter a number</p>
+    <label class="nat-label"><span>Numerical answer</span><input class="nat-input" type="number" inputmode="decimal" step="any" placeholder="e.g. 12, -3 or 2.5" aria-label="Numerical answer for question 12"></label>
+    <div class="question-actions"><button class="review-btn" type="button" aria-pressed="false">Mark for review</button><button class="clear-btn" type="button">Clear response</button></div>
+    <details class="solution"><summary>View answer and solution</summary><div class="solution-inner"><p class="answer-line"><strong>Correct answer:</strong> 20</p><div class="solution-text"><p>20 // 10 and 20 // 5 give 2 and 4, dividing by 0 subtracts 1, <code>'x'</code> is skipped and 20 // 2 adds 10, so <code>total</code> is 15. Index 5 raises <code>IndexError</code> and <code>break</code> leaves with <code>i</code> = 5.</p></div><div class="code-wrap is-output"><div class="code-bar"><span class="code-label">Output</span><button class="copy-code" type="button" aria-label="Copy Output to clipboard">Copy</button></div><pre><code><span class="line">20</span></code></pre></div></div></details>
+  </article>
+<article class="question-card" id="question-13" data-question="13" data-type="nat" data-marks="3" data-answer="51">
+    <header class="question-head"><div class="question-title"><span class="question-number">Question 13</span><span class="badge badge-nat" title="Enter a number">NAT</span><span class="result-tag" hidden></span></div><span class="marks">3 marks · no negative marks</span></header>
+    <div class="question-content"><p>What number is printed by the following code?</p><div class="code-wrap is-python numbered"><div class="code-bar"><span class="code-label">Python</span><button class="copy-code" type="button" aria-label="Copy Python to clipboard">Copy</button></div><pre><code class="language-python"><span class="line"><span class="tok-keyword">class</span> Shape:</span>
+<span class="line">    <span class="tok-keyword">def</span> <span class="tok-func">__init__</span>(self, n):</span>
+<span class="line">        self.n = n</span>
+<span class="line"></span>
+<span class="line">    <span class="tok-keyword">def</span> <span class="tok-func">sides</span>(self):</span>
+<span class="line">        <span class="tok-keyword">return</span> self.n</span>
+<span class="line"></span>
+<span class="line"><span class="tok-keyword">class</span> <span class="tok-func">Triangle</span>(Shape):</span>
+<span class="line">    <span class="tok-keyword">def</span> <span class="tok-func">__init__</span>(self):</span>
+<span class="line">        <span class="tok-func">super</span>().<span class="tok-func">__init__</span>(<span class="tok-number">3</span>)</span>
+<span class="line"></span>
+<span class="line"><span class="tok-keyword">class</span> <span class="tok-func">Square</span>(Shape):</span>
+<span class="line">    <span class="tok-keyword">def</span> <span class="tok-func">__init__</span>(self):</span>
+<span class="line">        <span class="tok-func">super</span>().<span class="tok-func">__init__</span>(<span class="tok-number">4</span>)</span>
+<span class="line"></span>
+<span class="line">    <span class="tok-keyword">def</span> <span class="tok-func">sides</span>(self):</span>
+<span class="line">        <span class="tok-keyword">return</span> <span class="tok-func">super</span>().<span class="tok-func">sides</span>() * <span class="tok-number">10</span></span>
+<span class="line"></span>
+<span class="line">shapes = [<span class="tok-func">Triangle</span>(), <span class="tok-func">Square</span>(), <span class="tok-func">Shape</span>(<span class="tok-number">5</span>), <span class="tok-func">Triangle</span>()]</span>
+<span class="line">total = <span class="tok-number">0</span></span>
+<span class="line"><span class="tok-keyword">for</span> s <span class="tok-keyword">in</span> shapes:</span>
+<span class="line">    total += s.<span class="tok-func">sides</span>()</span>
+<span class="line"><span class="tok-builtin">print</span>(total)</span></code></pre></div></div>
+    <p class="type-hint">Enter a number</p>
+    <label class="nat-label"><span>Numerical answer</span><input class="nat-input" type="number" inputmode="decimal" step="any" placeholder="e.g. 12, -3 or 2.5" aria-label="Numerical answer for question 13"></label>
+    <div class="question-actions"><button class="review-btn" type="button" aria-pressed="false">Mark for review</button><button class="clear-btn" type="button">Clear response</button></div>
+    <details class="solution"><summary>View answer and solution</summary><div class="solution-inner"><p class="answer-line"><strong>Correct answer:</strong> 51</p><div class="solution-text"><p><code>Triangle</code> and <code>Square</code> set <code>n</code> through the parent's <code>__init__</code>. <code>Square</code> also overrides <code>sides</code> and multiplies the parent's result by 10. 3 + 40 + 5 + 3 = 51.</p></div><div class="code-wrap is-output"><div class="code-bar"><span class="code-label">Output</span><button class="copy-code" type="button" aria-label="Copy Output to clipboard">Copy</button></div><pre><code><span class="line">51</span></code></pre></div></div></details>
+  </article>
+<article class="question-card" id="question-14" data-question="14" data-type="mcq" data-marks="1.5" data-answer="A">
+    <header class="question-head"><div class="question-title"><span class="question-number">Question 14</span><span class="badge badge-mcq" title="Choose one option">MCQ</span><span class="result-tag" hidden></span></div><span class="marks">1.5 marks · no negative marks</span></header>
+    <div class="question-content"><p>Questions 14 and 15 are based on the following code. What is printed?</p><div class="code-wrap is-python numbered"><div class="code-bar"><span class="code-label">Python</span><button class="copy-code" type="button" aria-label="Copy Python to clipboard">Copy</button></div><pre><code class="language-python"><span class="line"><span class="tok-keyword">def</span> <span class="tok-func">check_password</span>(p):</span>
+<span class="line">    <span class="tok-keyword">if</span> <span class="tok-builtin">len</span>(p) &lt; <span class="tok-number">6</span>:</span>
+<span class="line">        <span class="tok-keyword">raise</span> <span class="tok-func">ValueError</span>(<span class="tok-string">&#39;too short&#39;</span>)</span>
+<span class="line">    <span class="tok-keyword">if</span> p.<span class="tok-func">isalpha</span>():</span>
+<span class="line">        <span class="tok-keyword">raise</span> <span class="tok-func">ValueError</span>(<span class="tok-string">&#39;needs a digit&#39;</span>)</span>
+<span class="line">    <span class="tok-keyword">return</span> <span class="tok-string">&#39;ok&#39;</span></span>
+<span class="line"></span>
+<span class="line"><span class="tok-keyword">for</span> p <span class="tok-keyword">in</span> [<span class="tok-string">&#39;abc&#39;</span>, <span class="tok-string">&#39;abcdefg&#39;</span>, <span class="tok-string">&#39;abc123&#39;</span>]:</span>
+<span class="line">    <span class="tok-keyword">try</span>:</span>
+<span class="line">        <span class="tok-builtin">print</span>(<span class="tok-func">check_password</span>(p))</span>
+<span class="line">    <span class="tok-keyword">except</span> ValueError <span class="tok-keyword">as</span> e:</span>
+<span class="line">        <span class="tok-builtin">print</span>(e)</span></code></pre></div></div>
+    <p class="type-hint">Choose one option</p>
+    <div class="options" role="radiogroup" aria-label="Options for question 14"><label class="option"><input type="radio" name="q14" value="A"><span class="option-letter">A</span><span class="option-body"><div class="code-wrap is-python"><div class="code-bar"><span class="code-label">Option A</span><button class="copy-code" type="button" aria-label="Copy Option A to clipboard">Copy</button></div><pre><code class="language-python"><span class="line">too short</span>
+<span class="line">needs a digit</span>
+<span class="line">ok</span></code></pre></div></span></label><label class="option"><input type="radio" name="q14" value="B"><span class="option-letter">B</span><span class="option-body"><div class="code-wrap is-python"><div class="code-bar"><span class="code-label">Option B</span><button class="copy-code" type="button" aria-label="Copy Option B to clipboard">Copy</button></div><pre><code class="language-python"><span class="line">ValueError</span>
+<span class="line">ValueError</span>
+<span class="line">ok</span></code></pre></div></span></label><label class="option"><input type="radio" name="q14" value="C"><span class="option-letter">C</span><span class="option-body"><div class="code-wrap is-python"><div class="code-bar"><span class="code-label">Option C</span><button class="copy-code" type="button" aria-label="Copy Option C to clipboard">Copy</button></div><pre><code class="language-python"><span class="line">too short</span>
+<span class="line">ok</span>
+<span class="line">ok</span></code></pre></div></span></label><label class="option"><input type="radio" name="q14" value="D"><span class="option-letter">D</span><span class="option-body"><div class="code-wrap is-python"><div class="code-bar"><span class="code-label">Option D</span><button class="copy-code" type="button" aria-label="Copy Option D to clipboard">Copy</button></div><pre><code class="language-python"><span class="line">too short</span>
+<span class="line">needs a digit</span>
+<span class="line">needs a digit</span></code></pre></div></span></label></div>
+    <div class="question-actions"><button class="review-btn" type="button" aria-pressed="false">Mark for review</button><button class="clear-btn" type="button">Clear response</button></div>
+    <details class="solution"><summary>View answer and solution</summary><div class="solution-inner"><p class="answer-line"><strong>Correct answer:</strong> A</p><div class="solution-text"><p><code>abc</code> is shorter than 6. <code>abcdefg</code> is long enough but only letters. <code>abc123</code> passes both checks.</p></div><div class="code-wrap is-output"><div class="code-bar"><span class="code-label">Output</span><button class="copy-code" type="button" aria-label="Copy Output to clipboard">Copy</button></div><pre><code><span class="line">too short</span>
+<span class="line">needs a digit</span>
+<span class="line">ok</span></code></pre></div></div></details>
+  </article>
+<article class="question-card" id="question-15" data-question="15" data-type="nat" data-marks="1.5" data-answer="2">
+    <header class="question-head"><div class="question-title"><span class="question-number">Question 15</span><span class="badge badge-nat" title="Enter a number">NAT</span><span class="result-tag" hidden></span></div><span class="marks">1.5 marks · no negative marks</span></header>
+    <div class="question-content"><p>For the same function, how many of the strings <code>'hello1'</code>, <code>'12345'</code>, <code>'abcdef'</code> and <code>'1234567'</code> make <code>check_password</code> return <code>'ok'</code>?</p><div class="code-wrap is-python numbered"><div class="code-bar"><span class="code-label">Python</span><button class="copy-code" type="button" aria-label="Copy Python to clipboard">Copy</button></div><pre><code class="language-python"><span class="line"><span class="tok-keyword">def</span> <span class="tok-func">check_password</span>(p):</span>
+<span class="line">    <span class="tok-keyword">if</span> <span class="tok-builtin">len</span>(p) &lt; <span class="tok-number">6</span>:</span>
+<span class="line">        <span class="tok-keyword">raise</span> <span class="tok-func">ValueError</span>(<span class="tok-string">&#39;too short&#39;</span>)</span>
+<span class="line">    <span class="tok-keyword">if</span> p.<span class="tok-func">isalpha</span>():</span>
+<span class="line">        <span class="tok-keyword">raise</span> <span class="tok-func">ValueError</span>(<span class="tok-string">&#39;needs a digit&#39;</span>)</span>
+<span class="line">    <span class="tok-keyword">return</span> <span class="tok-string">&#39;ok&#39;</span></span>
+<span class="line"></span>
+<span class="line"><span class="tok-keyword">for</span> p <span class="tok-keyword">in</span> [<span class="tok-string">&#39;abc&#39;</span>, <span class="tok-string">&#39;abcdefg&#39;</span>, <span class="tok-string">&#39;abc123&#39;</span>]:</span>
+<span class="line">    <span class="tok-keyword">try</span>:</span>
+<span class="line">        <span class="tok-builtin">print</span>(<span class="tok-func">check_password</span>(p))</span>
+<span class="line">    <span class="tok-keyword">except</span> ValueError <span class="tok-keyword">as</span> e:</span>
+<span class="line">        <span class="tok-builtin">print</span>(e)</span></code></pre></div></div>
+    <p class="type-hint">Enter a number</p>
+    <label class="nat-label"><span>Numerical answer</span><input class="nat-input" type="number" inputmode="decimal" step="any" placeholder="e.g. 12, -3 or 2.5" aria-label="Numerical answer for question 15"></label>
+    <div class="question-actions"><button class="review-btn" type="button" aria-pressed="false">Mark for review</button><button class="clear-btn" type="button">Clear response</button></div>
+    <details class="solution"><summary>View answer and solution</summary><div class="solution-inner"><p class="answer-line"><strong>Correct answer:</strong> 2</p><div class="solution-text"><p><code>'12345'</code> is too short and <code>'abcdef'</code> has no digit. <code>'hello1'</code> and <code>'1234567'</code> pass, since <code>isalpha</code> is <code>False</code> for both.</p></div></div></details>
+  </article>
+<article class="question-card" id="question-16" data-question="16" data-type="mcq" data-marks="1.5" data-answer="A">
+    <header class="question-head"><div class="question-title"><span class="question-number">Question 16</span><span class="badge badge-mcq" title="Choose one option">MCQ</span><span class="result-tag" hidden></span></div><span class="marks">1.5 marks · no negative marks</span></header>
+    <div class="question-content"><p>Questions 16 and 17 are based on the following code. What is printed?</p><div class="code-wrap is-python numbered"><div class="code-bar"><span class="code-label">Python</span><button class="copy-code" type="button" aria-label="Copy Python to clipboard">Copy</button></div><pre><code class="language-python"><span class="line"><span class="tok-keyword">class</span> Marks:</span>
+<span class="line">    <span class="tok-keyword">def</span> <span class="tok-func">__init__</span>(self, name, m):</span>
+<span class="line">        <span class="tok-keyword">if</span> <span class="tok-keyword">not</span> <span class="tok-number">0</span> &lt;= m &lt;= <span class="tok-number">100</span>:</span>
+<span class="line">            <span class="tok-keyword">raise</span> <span class="tok-func">ValueError</span>(<span class="tok-string">f&#39;bad mark for {name}&#39;</span>)</span>
+<span class="line">        self.name = name</span>
+<span class="line">        self.m = m</span>
+<span class="line"></span>
+<span class="line">data = [(<span class="tok-string">&#39;Anu&#39;</span>, <span class="tok-number">80</span>), (<span class="tok-string">&#39;Ben&#39;</span>, <span class="tok-number">120</span>), (<span class="tok-string">&#39;Cam&#39;</span>, <span class="tok-number">45</span>), (<span class="tok-string">&#39;Dee&#39;</span>, -<span class="tok-number">5</span>)]</span>
+<span class="line">good = []</span>
+<span class="line"><span class="tok-keyword">for</span> name, m <span class="tok-keyword">in</span> data:</span>
+<span class="line">    <span class="tok-keyword">try</span>:</span>
+<span class="line">        good.<span class="tok-func">append</span>(<span class="tok-func">Marks</span>(name, m))</span>
+<span class="line">    <span class="tok-keyword">except</span> ValueError <span class="tok-keyword">as</span> e:</span>
+<span class="line">        <span class="tok-builtin">print</span>(e)</span>
+<span class="line"><span class="tok-builtin">print</span>(<span class="tok-builtin">len</span>(good))</span></code></pre></div></div>
+    <p class="type-hint">Choose one option</p>
+    <div class="options" role="radiogroup" aria-label="Options for question 16"><label class="option"><input type="radio" name="q16" value="A"><span class="option-letter">A</span><span class="option-body"><div class="code-wrap is-python"><div class="code-bar"><span class="code-label">Option A</span><button class="copy-code" type="button" aria-label="Copy Option A to clipboard">Copy</button></div><pre><code class="language-python"><span class="line">bad mark <span class="tok-keyword">for</span> Ben</span>
+<span class="line">bad mark <span class="tok-keyword">for</span> Dee</span>
+<span class="line"><span class="tok-number">2</span></span></code></pre></div></span></label><label class="option"><input type="radio" name="q16" value="B"><span class="option-letter">B</span><span class="option-body"><div class="code-wrap is-python"><div class="code-bar"><span class="code-label">Option B</span><button class="copy-code" type="button" aria-label="Copy Option B to clipboard">Copy</button></div><pre><code class="language-python"><span class="line">bad mark <span class="tok-keyword">for</span> Ben</span>
+<span class="line"><span class="tok-number">3</span></span></code></pre></div></span></label><label class="option"><input type="radio" name="q16" value="C"><span class="option-letter">C</span><span class="option-body"><div class="code-wrap is-python"><div class="code-bar"><span class="code-label">Option C</span><button class="copy-code" type="button" aria-label="Copy Option C to clipboard">Copy</button></div><pre><code class="language-python"><span class="line">bad mark <span class="tok-keyword">for</span> Ben</span>
+<span class="line">bad mark <span class="tok-keyword">for</span> Dee</span>
+<span class="line"><span class="tok-number">4</span></span></code></pre></div></span></label><label class="option"><input type="radio" name="q16" value="D"><span class="option-letter">D</span><span class="option-body"><div class="code-wrap is-python"><div class="code-bar"><span class="code-label">Option D</span><button class="copy-code" type="button" aria-label="Copy Option D to clipboard">Copy</button></div><pre><code class="language-python"><span class="line">ValueError</span>
+<span class="line">ValueError</span>
+<span class="line"><span class="tok-number">2</span></span></code></pre></div></span></label></div>
+    <div class="question-actions"><button class="review-btn" type="button" aria-pressed="false">Mark for review</button><button class="clear-btn" type="button">Clear response</button></div>
+    <details class="solution"><summary>View answer and solution</summary><div class="solution-inner"><p class="answer-line"><strong>Correct answer:</strong> A</p><div class="solution-text"><p><code>__init__</code> raises before the object is created for marks outside 0 to 100, so <code>append</code> never runs for Ben and Dee.</p></div><div class="code-wrap is-output"><div class="code-bar"><span class="code-label">Output</span><button class="copy-code" type="button" aria-label="Copy Output to clipboard">Copy</button></div><pre><code><span class="line">bad mark for Ben</span>
+<span class="line">bad mark for Dee</span>
+<span class="line">2</span></code></pre></div></div></details>
+  </article>
+<article class="question-card" id="question-17" data-question="17" data-type="nat" data-marks="1.5" data-answer="125">
+    <header class="question-head"><div class="question-title"><span class="question-number">Question 17</span><span class="badge badge-nat" title="Enter a number">NAT</span><span class="result-tag" hidden></span></div><span class="marks">1.5 marks · no negative marks</span></header>
+    <div class="question-content"><p>For the same code, what is the sum of the <code>m</code> values of the objects in <code>good</code>?</p><div class="code-wrap is-python numbered"><div class="code-bar"><span class="code-label">Python</span><button class="copy-code" type="button" aria-label="Copy Python to clipboard">Copy</button></div><pre><code class="language-python"><span class="line"><span class="tok-keyword">class</span> Marks:</span>
+<span class="line">    <span class="tok-keyword">def</span> <span class="tok-func">__init__</span>(self, name, m):</span>
+<span class="line">        <span class="tok-keyword">if</span> <span class="tok-keyword">not</span> <span class="tok-number">0</span> &lt;= m &lt;= <span class="tok-number">100</span>:</span>
+<span class="line">            <span class="tok-keyword">raise</span> <span class="tok-func">ValueError</span>(<span class="tok-string">f&#39;bad mark for {name}&#39;</span>)</span>
+<span class="line">        self.name = name</span>
+<span class="line">        self.m = m</span>
+<span class="line"></span>
+<span class="line">data = [(<span class="tok-string">&#39;Anu&#39;</span>, <span class="tok-number">80</span>), (<span class="tok-string">&#39;Ben&#39;</span>, <span class="tok-number">120</span>), (<span class="tok-string">&#39;Cam&#39;</span>, <span class="tok-number">45</span>), (<span class="tok-string">&#39;Dee&#39;</span>, -<span class="tok-number">5</span>)]</span>
+<span class="line">good = []</span>
+<span class="line"><span class="tok-keyword">for</span> name, m <span class="tok-keyword">in</span> data:</span>
+<span class="line">    <span class="tok-keyword">try</span>:</span>
+<span class="line">        good.<span class="tok-func">append</span>(<span class="tok-func">Marks</span>(name, m))</span>
+<span class="line">    <span class="tok-keyword">except</span> ValueError <span class="tok-keyword">as</span> e:</span>
+<span class="line">        <span class="tok-builtin">print</span>(e)</span>
+<span class="line"><span class="tok-builtin">print</span>(<span class="tok-builtin">len</span>(good))</span></code></pre></div></div>
+    <p class="type-hint">Enter a number</p>
+    <label class="nat-label"><span>Numerical answer</span><input class="nat-input" type="number" inputmode="decimal" step="any" placeholder="e.g. 12, -3 or 2.5" aria-label="Numerical answer for question 17"></label>
+    <div class="question-actions"><button class="review-btn" type="button" aria-pressed="false">Mark for review</button><button class="clear-btn" type="button">Clear response</button></div>
+    <details class="solution"><summary>View answer and solution</summary><div class="solution-inner"><p class="answer-line"><strong>Correct answer:</strong> 125</p><div class="solution-text"><p>Only Anu (80) and Cam (45) were created.</p></div></div></details>
+  </article>
+<article class="question-card" id="question-18" data-question="18" data-type="msq" data-marks="2" data-answer="BD">
+    <header class="question-head"><div class="question-title"><span class="question-number">Question 18</span><span class="badge badge-msq" title="Choose one or more options">MSQ</span><span class="result-tag" hidden></span></div><span class="marks">2 marks · no negative marks</span></header>
+    <div class="question-content"><p>Select all statements that raise an error.</p></div>
+    <p class="type-hint">Choose one or more options</p>
+    <div class="options" role="group" aria-label="Options for question 18"><label class="option"><input type="checkbox" name="q18" value="A"><span class="option-letter">A</span><span class="option-body"><span class="option-text"><code>int('12')</code></span></span></label><label class="option"><input type="checkbox" name="q18" value="B"><span class="option-letter">B</span><span class="option-body"><span class="option-text"><code>[1, 2, 3].index(4)</code></span></span></label><label class="option"><input type="checkbox" name="q18" value="C"><span class="option-letter">C</span><span class="option-body"><span class="option-text"><code>{'a': 1}.get('b')</code></span></span></label><label class="option"><input type="checkbox" name="q18" value="D"><span class="option-letter">D</span><span class="option-body"><span class="option-text"><code>'abc'[3]</code></span></span></label></div>
+    <div class="question-actions"><button class="review-btn" type="button" aria-pressed="false">Mark for review</button><button class="clear-btn" type="button">Clear response</button></div>
+    <details class="solution"><summary>View answer and solution</summary><div class="solution-inner"><p class="answer-line"><strong>Correct answer:</strong> B and D</p><div class="solution-text"><p><code>index</code> raises <code>ValueError</code> for a missing value, and <code>'abc'</code> has no index 3. <code>get</code> returns <code>None</code> for a missing key instead of raising.</p></div></div></details>
+  </article>
+<article class="question-card" id="question-19" data-question="19" data-type="mcq" data-marks="1" data-answer="A">
+    <header class="question-head"><div class="question-title"><span class="question-number">Question 19</span><span class="badge badge-mcq" title="Choose one option">MCQ</span><span class="result-tag" hidden></span></div><span class="marks">1 mark · no negative marks</span></header>
+    <div class="question-content"><p>Which exception is raised when the following code runs in a folder that has no file named <code>missing.txt</code>?</p><div class="code-wrap is-python"><div class="code-bar"><span class="code-label">Python</span><button class="copy-code" type="button" aria-label="Copy Python to clipboard">Copy</button></div><pre><code class="language-python"><span class="line">f = <span class="tok-builtin">open</span>(<span class="tok-string">&#39;missing.txt&#39;</span>)</span></code></pre></div></div>
+    <p class="type-hint">Choose one option</p>
+    <div class="options" role="radiogroup" aria-label="Options for question 19"><label class="option"><input type="radio" name="q19" value="A"><span class="option-letter">A</span><span class="option-body"><span class="option-text"><code>FileNotFoundError</code></span></span></label><label class="option"><input type="radio" name="q19" value="B"><span class="option-letter">B</span><span class="option-body"><span class="option-text"><code>KeyError</code></span></span></label><label class="option"><input type="radio" name="q19" value="C"><span class="option-letter">C</span><span class="option-body"><span class="option-text"><code>IndexError</code></span></span></label><label class="option"><input type="radio" name="q19" value="D"><span class="option-letter">D</span><span class="option-body"><span class="option-text"><code>NameError</code></span></span></label></div>
+    <div class="question-actions"><button class="review-btn" type="button" aria-pressed="false">Mark for review</button><button class="clear-btn" type="button">Clear response</button></div>
+    <details class="solution"><summary>View answer and solution</summary><div class="solution-inner"><p class="answer-line"><strong>Correct answer:</strong> A — <code>FileNotFoundError</code></p><div class="solution-text"><p>Opening a file for reading needs the file to exist.</p></div><div class="code-wrap is-output"><div class="code-bar"><span class="code-label">Output</span><button class="copy-code" type="button" aria-label="Copy Output to clipboard">Copy</button></div><pre><code><span class="line">FileNotFoundError: [Errno 2] No such file or directory: &#39;missing.txt&#39;</span></code></pre></div></div></details>
+  </article>
+<article class="question-card" id="question-20" data-question="20" data-type="mcq" data-marks="1" data-answer="B">
+    <header class="question-head"><div class="question-title"><span class="question-number">Question 20</span><span class="badge badge-mcq" title="Choose one option">MCQ</span><span class="result-tag" hidden></span></div><span class="marks">1 mark · no negative marks</span></header>
+    <div class="question-content"><p>What happens when the following code is run?</p><div class="code-wrap is-python numbered"><div class="code-bar"><span class="code-label">Python</span><button class="copy-code" type="button" aria-label="Copy Python to clipboard">Copy</button></div><pre><code class="language-python"><span class="line"><span class="tok-keyword">try</span>:</span>
+<span class="line">    x = <span class="tok-number">5</span> / <span class="tok-number">0</span></span>
+<span class="line"><span class="tok-keyword">except</span> ValueError:</span>
+<span class="line">    <span class="tok-builtin">print</span>(<span class="tok-string">&#39;value&#39;</span>)</span>
+<span class="line"><span class="tok-builtin">print</span>(<span class="tok-string">&#39;end&#39;</span>)</span></code></pre></div></div>
+    <p class="type-hint">Choose one option</p>
+    <div class="options" role="radiogroup" aria-label="Options for question 20"><label class="option"><input type="radio" name="q20" value="A"><span class="option-letter">A</span><span class="option-body"><span class="option-text">It prints <code>end</code></span></span></label><label class="option"><input type="radio" name="q20" value="B"><span class="option-letter">B</span><span class="option-body"><span class="option-text">It raises a <code>ZeroDivisionError</code></span></span></label><label class="option"><input type="radio" name="q20" value="C"><span class="option-letter">C</span><span class="option-body"><span class="option-text">It prints <code>value</code></span></span></label><label class="option"><input type="radio" name="q20" value="D"><span class="option-letter">D</span><span class="option-body"><span class="option-text">It prints <code>value</code> and then <code>end</code></span></span></label></div>
+    <div class="question-actions"><button class="review-btn" type="button" aria-pressed="false">Mark for review</button><button class="clear-btn" type="button">Clear response</button></div>
+    <details class="solution"><summary>View answer and solution</summary><div class="solution-inner"><p class="answer-line"><strong>Correct answer:</strong> B — It raises a <code>ZeroDivisionError</code></p><div class="solution-text"><p>The only handler is for <code>ValueError</code>, so the <code>ZeroDivisionError</code> is not caught and the program stops before <code>end</code>.</p></div><div class="code-wrap is-output"><div class="code-bar"><span class="code-label">Output</span><button class="copy-code" type="button" aria-label="Copy Output to clipboard">Copy</button></div><pre><code><span class="line">ZeroDivisionError: division by zero</span></code></pre></div></div></details>
+  </article>
+<article class="question-card" id="question-21" data-question="21" data-type="nat" data-marks="1" data-answer="16">
+    <header class="question-head"><div class="question-title"><span class="question-number">Question 21</span><span class="badge badge-nat" title="Enter a number">NAT</span><span class="result-tag" hidden></span></div><span class="marks">1 mark · no negative marks</span></header>
+    <div class="question-content"><p>What number is printed by the following code?</p><div class="code-wrap is-python numbered"><div class="code-bar"><span class="code-label">Python</span><button class="copy-code" type="button" aria-label="Copy Python to clipboard">Copy</button></div><pre><code class="language-python"><span class="line">count = <span class="tok-number">0</span></span>
+<span class="line"><span class="tok-keyword">for</span> x <span class="tok-keyword">in</span> [<span class="tok-string">&#39;5&#39;</span>, <span class="tok-string">&#39;a&#39;</span>, <span class="tok-string">&#39;6&#39;</span>, <span class="tok-string">&#39;b&#39;</span>, <span class="tok-string">&#39;7&#39;</span>]:</span>
+<span class="line">    <span class="tok-keyword">try</span>:</span>
+<span class="line">        count += <span class="tok-builtin">int</span>(x)</span>
+<span class="line">    <span class="tok-keyword">except</span> ValueError:</span>
+<span class="line">        count -= <span class="tok-number">1</span></span>
+<span class="line"><span class="tok-builtin">print</span>(count)</span></code></pre></div></div>
+    <p class="type-hint">Enter a number</p>
+    <label class="nat-label"><span>Numerical answer</span><input class="nat-input" type="number" inputmode="decimal" step="any" placeholder="e.g. 12, -3 or 2.5" aria-label="Numerical answer for question 21"></label>
+    <div class="question-actions"><button class="review-btn" type="button" aria-pressed="false">Mark for review</button><button class="clear-btn" type="button">Clear response</button></div>
+    <details class="solution"><summary>View answer and solution</summary><div class="solution-inner"><p class="answer-line"><strong>Correct answer:</strong> 16</p><div class="solution-text"><p>5 + 6 + 7 = 18, and <code>'a'</code> and <code>'b'</code> each subtract 1.</p></div><div class="code-wrap is-output"><div class="code-bar"><span class="code-label">Output</span><button class="copy-code" type="button" aria-label="Copy Output to clipboard">Copy</button></div><pre><code><span class="line">16</span></code></pre></div></div></details>
+  </article>
+<article class="question-card" id="question-22" data-question="22" data-type="msq" data-marks="3" data-answer="AC">
+    <header class="question-head"><div class="question-title"><span class="question-number">Question 22</span><span class="badge badge-msq" title="Choose one or more options">MSQ</span><span class="result-tag" hidden></span></div><span class="marks">3 marks · no negative marks</span></header>
+    <div class="question-content"><p>Select all correct implementations of <code>get_index(L, i)</code>, which returns <code>L[i]</code>, or <code>None</code> if <code>L[i]</code> would raise an <code>IndexError</code>.</p></div>
+    <p class="type-hint">Choose one or more options</p>
+    <div class="options" role="group" aria-label="Options for question 22"><label class="option"><input type="checkbox" name="q22" value="A"><span class="option-letter">A</span><span class="option-body"><div class="code-wrap is-python numbered"><div class="code-bar"><span class="code-label">Option A</span><button class="copy-code" type="button" aria-label="Copy Option A to clipboard">Copy</button></div><pre><code class="language-python"><span class="line"><span class="tok-keyword">def</span> <span class="tok-func">get_index</span>(L, i):</span>
+<span class="line">    <span class="tok-keyword">try</span>:</span>
+<span class="line">        <span class="tok-keyword">return</span> L[i]</span>
+<span class="line">    <span class="tok-keyword">except</span> IndexError:</span>
+<span class="line">        <span class="tok-keyword">return</span> <span class="tok-const">None</span></span></code></pre></div></span></label><label class="option"><input type="checkbox" name="q22" value="B"><span class="option-letter">B</span><span class="option-body"><div class="code-wrap is-python"><div class="code-bar"><span class="code-label">Option B</span><button class="copy-code" type="button" aria-label="Copy Option B to clipboard">Copy</button></div><pre><code class="language-python"><span class="line"><span class="tok-keyword">def</span> <span class="tok-func">get_index</span>(L, i):</span>
+<span class="line">    <span class="tok-keyword">if</span> i &lt; <span class="tok-builtin">len</span>(L):</span>
+<span class="line">        <span class="tok-keyword">return</span> L[i]</span>
+<span class="line">    <span class="tok-keyword">return</span> <span class="tok-const">None</span></span></code></pre></div></span></label><label class="option"><input type="checkbox" name="q22" value="C"><span class="option-letter">C</span><span class="option-body"><div class="code-wrap is-python numbered"><div class="code-bar"><span class="code-label">Option C</span><button class="copy-code" type="button" aria-label="Copy Option C to clipboard">Copy</button></div><pre><code class="language-python"><span class="line"><span class="tok-keyword">def</span> <span class="tok-func">get_index</span>(L, i):</span>
+<span class="line">    <span class="tok-keyword">try</span>:</span>
+<span class="line">        v = L[i]</span>
+<span class="line">    <span class="tok-keyword">except</span> IndexError:</span>
+<span class="line">        v = <span class="tok-const">None</span></span>
+<span class="line">    <span class="tok-keyword">return</span> v</span></code></pre></div></span></label><label class="option"><input type="checkbox" name="q22" value="D"><span class="option-letter">D</span><span class="option-body"><div class="code-wrap is-python numbered"><div class="code-bar"><span class="code-label">Option D</span><button class="copy-code" type="button" aria-label="Copy Option D to clipboard">Copy</button></div><pre><code class="language-python"><span class="line"><span class="tok-keyword">def</span> <span class="tok-func">get_index</span>(L, i):</span>
+<span class="line">    <span class="tok-keyword">try</span>:</span>
+<span class="line">        <span class="tok-keyword">return</span> L[i]</span>
+<span class="line">    <span class="tok-keyword">except</span> KeyError:</span>
+<span class="line">        <span class="tok-keyword">return</span> <span class="tok-const">None</span></span></code></pre></div></span></label></div>
+    <div class="question-actions"><button class="review-btn" type="button" aria-pressed="false">Mark for review</button><button class="clear-btn" type="button">Clear response</button></div>
+    <details class="solution"><summary>View answer and solution</summary><div class="solution-inner"><p class="answer-line"><strong>Correct answer:</strong> A and C</p><div class="solution-text"><p>Checking only <code>i &lt; len(L)</code> misses negative indices that are too small, such as -5 for a list of 2. A list index error is an <code>IndexError</code>, not a <code>KeyError</code>.</p></div></div></details>
+  </article>
+</main>
+<aside class="sidebar" aria-label="Question navigation"><h2>Questions</h2><div class="palette"></div><div class="legend"><span>Not visited</span><span class="l-visited">Visited, unanswered</span><span class="l-answered">Answered</span><span class="l-review">Marked for review</span></div><div class="mini-summary"><span>Attempted</span><b data-count="attempted">0</b><span>Unanswered</span><b data-count="unanswered">22</b><span>For review</span><b data-count="review">0</b></div><a class="btn btn-primary" href="#submission">Review and submit</a></aside>
+</div>
+<section class="wrapup" id="submission"><div class="wrapup-inner">
+<h2>Before you submit</h2>
+<p>Work through the checklist. Select any open item to jump to the first question that still needs attention.</p>
+<ul class="checklist">
+<li><button type="button" data-check="visited"><span class="tick">✓</span><span>Every question has been visited</span><span class="detail"></span></button></li>
+<li><button type="button" data-check="answered"><span class="tick">✓</span><span>Every question has a response</span><span class="detail"></span></button></li>
+<li><button type="button" data-check="review"><span class="tick">✓</span><span>No question is still marked for review</span><span class="detail"></span></button></li>
+</ul>
+<div class="summary-cards"><div><b data-count="attempted">0</b><span>Attempted</span></div><div><b data-count="unanswered">22</b><span>Unanswered</span></div><div><b data-count="review">0</b><span>For review</span></div></div>
+<div class="wrapup-actions"><button class="btn btn-primary" id="submit-btn" type="button">Submit and check answers</button><button class="btn" id="reset-btn" type="button">Reset paper</button><button class="btn" id="print-btn" type="button">Print paper</button></div>
+<div class="score" id="score" hidden><strong></strong><p></p></div>
+</div></section>
+<footer class="paper-footer">Created By Tarika Subhash Hedaoo.</footer>
+<script>
+const cards = [...document.querySelectorAll('.question-card')];
+const palette = document.querySelector('.palette');
+const state = new Map(cards.map(c => [c.dataset.question, { visited: false, review: false }]));
+const $ = id => document.getElementById(id);
+let submitted = false;
+
+function response(card) {
+  if (card.dataset.type === 'nat') return card.querySelector('.nat-input').value.trim();
+  return [...card.querySelectorAll('input:checked')].map(i => i.value).join('');
+}
+function isCorrect(card) {
+  const given = response(card), key = card.dataset.answer;
+  if (card.dataset.type === 'nat') return given !== '' && Math.abs(Number(given) - Number(key)) < 1e-9;
+  return given === key;
+}
+function setCount(name, value) {
+  document.querySelectorAll('[data-count="' + name + '"]').forEach(el => { el.textContent = value; });
+}
+function goTo(card) {
+  card.scrollIntoView({ behavior: 'smooth' });
+  state.get(card.dataset.question).visited = true;
+  refresh();
+}
+
+function refresh() {
+  let answered = 0, review = 0, visited = 0;
+  cards.forEach(card => {
+    const n = card.dataset.question, s = state.get(n), a = response(card) !== '';
+    const b = palette.querySelector('[data-target="' + n + '"]');
+    answered += a; review += s.review; visited += s.visited;
+    b.classList.toggle('visited', s.visited);
+    b.classList.toggle('answered', a);
+    b.classList.toggle('review', s.review);
+    b.setAttribute('aria-label', 'Question ' + n + (a ? ', answered' : ', unanswered') + (s.review ? ', marked for review' : ''));
+  });
+  const total = cards.length;
+  setCount('attempted', answered);
+  setCount('unanswered', total - answered);
+  setCount('review', review);
+  const checks = { visited: [visited === total, visited + ' / ' + total], answered: [answered === total, answered + ' / ' + total], review: [review === 0, review + ' flagged'] };
+  for (const [name, [done, detail]] of Object.entries(checks)) {
+    const item = document.querySelector('[data-check="' + name + '"]');
+    item.classList.toggle('done', done);
+    item.querySelector('.detail').textContent = detail;
+  }
+}
+
+cards.forEach(card => {
+  const n = card.dataset.question, s = state.get(n);
+  const b = document.createElement('button');
+  b.type = 'button'; b.textContent = n; b.dataset.target = n;
+  b.addEventListener('click', () => goTo(card));
+  palette.appendChild(b);
+  card.querySelectorAll('.options input, .nat-input').forEach(i => i.addEventListener('input', refresh));
+  const reviewBtn = card.querySelector('.review-btn');
+  reviewBtn.addEventListener('click', () => {
+    s.review = !s.review;
+    reviewBtn.classList.toggle('active', s.review);
+    reviewBtn.setAttribute('aria-pressed', s.review);
+    reviewBtn.textContent = s.review ? 'Marked for review' : 'Mark for review';
+    refresh();
+  });
+  card.querySelector('.clear-btn').addEventListener('click', () => {
+    card.querySelectorAll('.options input').forEach(i => { i.checked = false; });
+    const nat = card.querySelector('.nat-input');
+    if (nat) nat.value = '';
+    refresh();
+  });
+});
+
+const visitObserver = new IntersectionObserver(entries => {
+  let changed = false;
+  entries.forEach(e => { if (e.isIntersecting) { state.get(e.target.dataset.question).visited = true; changed = true; } });
+  if (changed) refresh();
+}, { threshold: .25 });
+cards.forEach(c => visitObserver.observe(c));
+
+// Each checklist row jumps to the first question that still fails that check.
+const failing = {
+  visited: c => !state.get(c.dataset.question).visited,
+  answered: c => response(c) === '',
+  review: c => state.get(c.dataset.question).review
+};
+document.querySelectorAll('[data-check]').forEach(item => item.addEventListener('click', () => {
+  const card = cards.find(failing[item.dataset.check]);
+  if (card) goTo(card);
+}));
+
+function lock(locked) {
+  cards.forEach(card => card.querySelectorAll('.options input, .nat-input, .clear-btn').forEach(el => { el.disabled = locked; }));
+  $('submit-btn').disabled = locked;
+}
+$('submit-btn').addEventListener('click', () => {
+  const blank = cards.filter(c => response(c) === '').length;
+  if (blank && !confirm(blank + ' question' + (blank === 1 ? ' is' : 's are') + ' unanswered. Submit anyway?')) return;
+  submitted = true;
+  let score = 0, max = 0, right = 0, wrong = 0;
+  cards.forEach(card => {
+    const marks = Number(card.dataset.marks), given = response(card), ok = isCorrect(card);
+    const verdict = given === '' ? 'skipped' : ok ? 'correct' : 'incorrect';
+    max += marks;
+    if (ok) { score += marks; right++; } else if (given !== '') wrong++;
+    const tag = card.querySelector('.result-tag');
+    tag.hidden = false;
+    tag.className = 'result-tag ' + verdict;
+    tag.textContent = verdict === 'correct' ? 'Correct · +' + marks : verdict === 'incorrect' ? 'Incorrect · 0' : 'Not attempted';
+    palette.querySelector('[data-target="' + card.dataset.question + '"]').classList.add(verdict);
+    card.querySelectorAll('.option').forEach(opt => {
+      const input = opt.querySelector('input'), isKey = card.dataset.answer.includes(input.value);
+      opt.classList.toggle('is-correct', isKey);
+      opt.classList.toggle('is-wrong', input.checked && !isKey);
+    });
+    const nat = card.querySelector('.nat-input');
+    if (nat && given !== '') nat.classList.add(ok ? 'is-correct' : 'is-wrong');
+  });
+  lock(true);
+  const box = $('score');
+  box.hidden = false;
+  box.querySelector('strong').textContent = score + ' / ' + max + ' marks';
+  box.querySelector('p').textContent = right + ' correct, ' + wrong + ' incorrect, ' + (cards.length - right - wrong) + ' not attempted. MSQs earn marks only when exactly the correct set is selected. Open each solution to review your working.';
+  box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+});
+$('reset-btn').addEventListener('click', () => {
+  if (!confirm('Clear every response and start the paper again?')) return;
+  submitted = false;
+  cards.forEach(card => {
+    const s = state.get(card.dataset.question);
+    s.visited = false; s.review = false;
+    card.querySelectorAll('.options input').forEach(i => { i.checked = false; });
+    card.querySelectorAll('.option').forEach(o => o.classList.remove('is-correct', 'is-wrong'));
+    const nat = card.querySelector('.nat-input');
+    if (nat) { nat.value = ''; nat.classList.remove('is-correct', 'is-wrong'); }
+    const reviewBtn = card.querySelector('.review-btn');
+    reviewBtn.classList.remove('active'); reviewBtn.setAttribute('aria-pressed', 'false'); reviewBtn.textContent = 'Mark for review';
+    card.querySelector('.result-tag').hidden = true;
+    card.querySelector('.solution').open = false;
+    palette.querySelector('[data-target="' + card.dataset.question + '"]').classList.remove('correct', 'incorrect', 'skipped');
+  });
+  lock(false);
+  $('score').hidden = true;
+  refresh();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+});
+$('print-btn').addEventListener('click', () => window.print());
+
+document.querySelectorAll('.copy-code').forEach(btn => btn.addEventListener('click', async event => {
+  event.preventDefault(); // a code block inside an option must not toggle that option
+  const text = btn.closest('.code-wrap').querySelector('code').textContent;
+  try {
+    await navigator.clipboard.writeText(text);
+  } catch {
+    const ta = document.createElement('textarea');
+    ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove();
+  }
+  btn.textContent = 'Copied'; btn.classList.add('copied');
+  setTimeout(() => { btn.textContent = 'Copy'; btn.classList.remove('copied'); }, 1200);
+}));
+refresh();
+</script>
+</body>
+</html>
